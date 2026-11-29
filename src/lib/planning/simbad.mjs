@@ -46,6 +46,19 @@ export function parseSimbadAngularSize(text) {
   return { major, minor };
 }
 
+function findAngularSize(sizes, query, canonicalName, aliases) {
+  const lookup = (identifier) => {
+    const key = compact(identifier);
+    return Object.hasOwn(sizes, key) ? sizes[key] : undefined;
+  };
+  const exact = lookup(query) ?? lookup(canonicalName);
+  if (exact) return { major: exact[0], minor: exact[1] };
+
+  const aliasSizes = aliases.map(lookup).filter(Boolean);
+  if (new Set(aliasSizes.map((size) => size.join(','))).size !== 1) return undefined;
+  return { major: aliasSizes[0][0], minor: aliasSizes[0][1] };
+}
+
 export async function resolveSimbad(query, fetchImpl = fetch) {
   const normalized = query.trim();
   if (!normalized) throw new Error('empty-query');
@@ -65,16 +78,19 @@ export async function resolveSimbad(query, fetchImpl = fetch) {
   const simbadSize = parseSimbadAngularSize(identifiersText);
   if (simbadSize) return { ...result, angularSizeArcmin: simbadSize, angularSizeSource: 'SIMBAD' };
 
+  const identifiers = parseSimbadIdentifiers(identifiersText);
   try {
     const { default: { sizes } } = await import('../../data/openngc-sizes.json', { with: { type: 'json' } });
-    const lookup = (identifier) => {
-      const key = compact(identifier);
-      return Object.hasOwn(sizes, key) ? sizes[key] : undefined;
-    };
-    const aliasSizes = parseSimbadIdentifiers(identifiersText).map(lookup).filter(Boolean);
-    const uniqueAliasSizes = new Set(aliasSizes.map((size) => size.join(',')));
-    const size = lookup(normalized) ?? lookup(object.canonicalName) ?? (uniqueAliasSizes.size === 1 ? aliasSizes[0] : undefined);
-    if (size) return { ...result, angularSizeArcmin: { major: size[0], minor: size[1] }, angularSizeSource: 'OpenNGC' };
+    const angularSizeArcmin = findAngularSize(sizes, normalized, object.canonicalName, identifiers);
+    if (angularSizeArcmin) return { ...result, angularSizeArcmin, angularSizeSource: 'OpenNGC' };
   } catch { /* Optional catalogue data must not prevent resolution. */ }
+
+  if ([normalized, object.canonicalName, ...identifiers].some((identifier) => /^lbn\d+$/.test(compact(identifier)))) {
+    try {
+      const { default: { sizes } } = await import('../../data/lynds-lbn-sizes.json', { with: { type: 'json' } });
+      const angularSizeArcmin = findAngularSize(sizes, normalized, object.canonicalName, identifiers);
+      if (angularSizeArcmin) return { ...result, angularSizeArcmin, angularSizeSource: 'Lynds (LBN)' };
+    } catch { /* Optional catalogue data must not prevent resolution. */ }
+  }
   return result;
 }
