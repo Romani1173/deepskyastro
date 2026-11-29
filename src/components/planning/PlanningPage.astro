@@ -615,7 +615,9 @@ const clientData = JSON.stringify({ lang, texts: { ...t, ...apparentSizeText, fr
       ? config.objects.find((candidate: any) => candidate.id === field('localObject').value)
       : objectMode === 'simbad' ? resolvedSimbad : undefined;
     objectAngularSize.hidden = objectMode === 'manual' || !object;
-    objectAngularSizeValue.textContent = formatAngularSize(object?.angularSizeArcmin);
+    const sizeText = formatAngularSize(object?.angularSizeArcmin);
+    const source = object?.source === 'simbad' && object?.angularSizeArcmin ? object.angularSizeSource : undefined;
+    objectAngularSizeValue.textContent = source ? `${sizeText} · ${source}` : sizeText;
     const coordinateObject = objectMode === 'manual'
       ? { raDeg: Number(field('manualRa').value), decDeg: Number(field('manualDec').value) }
       : object;

@@ -23,10 +23,13 @@ export function parseSesameXml(xml, fallbackName = '') {
   return { displayName: formatCatalogDesignations(canonicalName), canonicalName, raDeg, decDeg, epoch: 'J2000', frame: 'ICRS', source: 'simbad' };
 }
 
-export function parseSimbadAliases(text) {
+function parseSimbadIdentifiers(text) {
   const block = text.match(/Identifiers\s*\(\d+\):\s*\n([\s\S]*?)(?:\n\s*\n|$)/)?.[1] ?? '';
-  const aliases = block.split('\n').flatMap((line) => (line.slice(3).match(/.{1,37}/g) ?? []))
-    .map((identifier) => identifier.trim()).filter((identifier) => identifier.startsWith('NAME '))
+  return block.split('\n').flatMap((line) => (line.slice(3).match(/.{1,37}/g) ?? [])).map((identifier) => identifier.trim()).filter(Boolean);
+}
+
+export function parseSimbadAliases(text) {
+  const aliases = parseSimbadIdentifiers(text).filter((identifier) => identifier.startsWith('NAME '))
     .map((identifier) => identifier.slice(5).trim()).filter(Boolean);
   const tokenFrequency = new Map();
   aliases.forEach((alias) => alias.toLocaleLowerCase().split(/[^a-z]+/).filter((token) => token.length > 3).forEach((token) => tokenFrequency.set(token, (tokenFrequency.get(token) ?? 0) + 1)));
@@ -50,13 +53,28 @@ export async function resolveSimbad(query, fetchImpl = fetch) {
   const response = await fetchImpl(url, { signal: AbortSignal.timeout(15_000) });
   if (!response.ok) throw new Error(`http-${response.status}`);
   const object = parseSesameXml(await response.text(), normalized);
+  let identifiersText = '';
   try {
     const identifiersUrl = `https://simbad.cds.unistra.fr/simbad/sim-id?Ident=${encodeURIComponent(object.canonicalName)}&output.format=ASCII`;
     const identifiersResponse = await fetchImpl(identifiersUrl, { signal: AbortSignal.timeout(15_000) });
-    if (!identifiersResponse.ok) return object;
-    const identifiersText = await identifiersResponse.text();
-    const alias = parseSimbadAliases(identifiersText);
-    const angularSizeArcmin = parseSimbadAngularSize(identifiersText);
-    return { ...object, ...(alias ? { alias, displayName: `${object.displayName} · ${alias}` } : {}), ...(angularSizeArcmin ? { angularSizeArcmin } : {}) };
-  } catch { return object; }
+    if (identifiersResponse.ok) identifiersText = await identifiersResponse.text();
+  } catch { /* The coordinates are already resolved. */ }
+
+  const alias = parseSimbadAliases(identifiersText);
+  const result = alias ? { ...object, alias, displayName: `${object.displayName} · ${alias}` } : object;
+  const simbadSize = parseSimbadAngularSize(identifiersText);
+  if (simbadSize) return { ...result, angularSizeArcmin: simbadSize, angularSizeSource: 'SIMBAD' };
+
+  try {
+    const { default: { sizes } } = await import('../../data/openngc-sizes.json', { with: { type: 'json' } });
+    const lookup = (identifier) => {
+      const key = compact(identifier);
+      return Object.hasOwn(sizes, key) ? sizes[key] : undefined;
+    };
+    const aliasSizes = parseSimbadIdentifiers(identifiersText).map(lookup).filter(Boolean);
+    const uniqueAliasSizes = new Set(aliasSizes.map((size) => size.join(',')));
+    const size = lookup(normalized) ?? lookup(object.canonicalName) ?? (uniqueAliasSizes.size === 1 ? aliasSizes[0] : undefined);
+    if (size) return { ...result, angularSizeArcmin: { major: size[0], minor: size[1] }, angularSizeSource: 'OpenNGC' };
+  } catch { /* Optional catalogue data must not prevent resolution. */ }
+  return result;
 }
