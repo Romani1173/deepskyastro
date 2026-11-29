@@ -13,8 +13,11 @@ const decodeXml = (value) => value
 
 export function parseSesameXml(xml, fallbackName = '') {
   const value = (tag) => decodeXml(xml.match(new RegExp(`<${tag}>([^<]+)</${tag}>`))?.[1] ?? '');
-  const raDeg = Number(value('jradeg'));
-  const decDeg = Number(value('jdedeg'));
+  const ra = value('jradeg');
+  const dec = value('jdedeg');
+  if (!ra || !dec) throw new Error('unresolved');
+  const raDeg = Number(ra);
+  const decDeg = Number(dec);
   if (!Number.isFinite(raDeg) || !Number.isFinite(decDeg)) throw new Error('unresolved');
   const canonicalName = value('oname') || fallbackName;
   return { displayName: formatCatalogDesignations(canonicalName), canonicalName, raDeg, decDeg, epoch: 'J2000', frame: 'ICRS', source: 'simbad' };
