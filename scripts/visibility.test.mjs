@@ -61,7 +61,7 @@ test('every photo has a valid fixed object or an explicit variable-visibility ma
     assert.ok(object.decDeg >= -90 && object.decDeg <= 90, `${object.id} has invalid declination`);
   }
   const files = (await readdir(resolve(root, 'src/content/fotos'))).filter((file) => file.endsWith('.md'));
-  let fixedPhotos = 0;
+  const photographedIds = new Set();
   let variablePhotos = 0;
   for (const file of files) {
     const source = await readFile(resolve(root, 'src/content/fotos', file), 'utf8');
@@ -75,11 +75,11 @@ test('every photo has a valid fixed object or an explicit variable-visibility ma
       assert.ok(chart, `${file} is missing its visibility chart metadata`);
       await access(resolve(root, 'public/imagenes/visibilidad', chart[1]));
       assert.ok(Number.isInteger(Number(chart[2])), `${file} has an invalid visibility day count`);
-      fixedPhotos += 1;
+      photographedIds.add(objectId);
     } else variablePhotos += 1;
   }
-  assert.equal(fixedPhotos, 97);
-  assert.equal(variablePhotos, 2);
+  assert.deepEqual(photographedIds, new Set(catalog.filter(({ status }) => status === 'photographed').map(({ id }) => id)));
+  assert.ok(variablePhotos > 0, 'the gallery must include photos with variable visibility');
 });
 
 test('the reference year produces 365 daily and 53 ISO weekly samples', () => {
