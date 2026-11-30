@@ -6,7 +6,7 @@ import { TITLE_BRAND } from '../lib/seo';
 import LanguageSelector from '../components/LanguageSelector.astro';
 import SiteMapIcon from '../components/SiteMapIcon.astro';
 import type { Lang } from '../i18n';
-import { articlesHref, captureSequencerHref, copy, equipmentAnalyzerHref, galleryHref, homeHref, imageUseHref, languageLinks as makeLanguageLinks, myNightHref, normalizeBase, planningHref, siteMapHref, visibilityHref, withBase } from '../i18n';
+import { articlesHref, captureSequencerHref, copy, equipmentAnalyzerHref, galleryHref, homeHref, imageUseHref, languageLinks as makeLanguageLinks, myNightHref, normalizeBase, moonHref, moonTitles, planningHref, siteMapHref, visibilityHref, withBase } from '../i18n';
 
 interface Props {
 	title?: string;
@@ -41,6 +41,7 @@ const nav = [
 	{ href: homeHref(lang, base), label: copy[lang].home, tone: 'home', icon: 'home' as const },
 	{ href: galleryHref(lang, base), label: copy[lang].catalogue, tone: 'gallery', icon: 'gallery' as const },
 	{ href: visibilityHref(lang, base), label: copy[lang].visibilityPlanner, tone: 'visibility', icon: 'visibility' as const },
+	{ href: moonHref(lang, base), label: moonTitles[lang], tone: 'moon', icon: 'moon' as const },
 	{ href: equipmentAnalyzerHref(lang, base), label: copy[lang].equipmentAnalyzer, tone: 'analyser', icon: 'analyser' as const },
 	{ href: planningHref(lang, base), label: copy[lang].planning, tone: 'planning', icon: 'planning' as const },
 	{ href: captureSequencerHref(lang, base), label: copy[lang].captureSequencer, tone: 'capture', icon: 'capture' as const },

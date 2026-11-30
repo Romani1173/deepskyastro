@@ -1,0 +1,49 @@
+---
+import type { Lang } from '../../i18n';
+import { languageLinks, moonHref } from '../../i18n';
+import Layout from '../../layouts/Layout.astro';
+import ToolGuideContent from './ToolGuideContent.astro';
+
+interface Props { lang: Lang; }
+const { lang } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const content = {
+  ca: {
+    title: 'Guia de Lluna', back: 'Torna a Lluna', index: 'En aquesta guia',
+    intro: 'Compara la il·luminació de la Lluna durant cinc setmanes i consulta la seva trajectòria des del teu lloc d’observació.',
+    sections: [
+      ['lloc', 'Tria el lloc d’observació', ['Tria una ubicació del selector o introdueix la latitud i la longitud. Les coordenades determinen l’altura i l’azimut de la Lluna i l’horari de la nit astronòmica.']],
+      ['periode', 'Fixa el període', ['Tria la data central amb el calendari o mou-la una setmana amb les fletxes. Prem «Actualitza» per aplicar els canvis. La vista inclou la setmana de la data triada, les dues anteriors i les dues següents.']],
+      ['barres', 'Compara les nits', ['L’altura de cada barra representa el percentatge il·luminat del disc lunar. Prem un dia per obrir la seva trajectòria o la capçalera d’una setmana per obrir-ne la primera nit.']],
+      ['trajectoria', 'Llegeix la trajectòria', ['La corba vermella mostra l’altura de la Lluna de migdia a migdia en UTC. Els 0° corresponen a l’horitzó geomètric i la línia groga marca la referència de 30°. L’ombrejat indica la nit astronòmica, quan el Sol és 18° o més sota l’horitzó.', 'Fes clic a la gràfica per activar el seguiment amb el ratolí i torna a fer-hi clic per fixar l’hora. En pantalles tàctils, toca el punt que vols consultar. El quadre mostra l’hora UTC, l’altura, l’azimut, la fase i la il·luminació.']],
+      ['interpretacio', 'Tria una finestra d’observació', ['Per fotografiar cel profund, busca trams de nit astronòmica amb la Lluna sota l’horitzó. Si és visible, valora l’altura i la il·luminació. A Planificació també pots consultar la separació respecte a l’objecte. La gràfica no té en compte obstacles locals ni la meteorologia.']],
+    ],
+  },
+  es: {
+    title: 'Guía de Luna', back: 'Volver a Luna', index: 'En esta guía',
+    intro: 'Compara la iluminación de la Luna durante cinco semanas y consulta su trayectoria desde tu lugar de observación.',
+    sections: [
+      ['ubicacion', 'Elige el lugar de observación', ['Elige una ubicación del selector o introduce la latitud y la longitud. Las coordenadas determinan la altura y el azimut de la Luna y las horas de noche astronómica.']],
+      ['periodo', 'Fija el período', ['Elige la fecha central con el calendario o desplázala una semana con las flechas. Pulsa «Actualizar» para aplicar los cambios. La vista incluye la semana de la fecha elegida, las dos anteriores y las dos siguientes.']],
+      ['barras', 'Compara las noches', ['La altura de cada barra representa el porcentaje iluminado del disco lunar. Pulsa un día para abrir su trayectoria o la cabecera de una semana para abrir su primera noche.']],
+      ['trayectoria', 'Lee la trayectoria', ['La curva roja muestra la altura de la Luna de mediodía a mediodía en UTC. Los 0° corresponden al horizonte geométrico y la línea amarilla marca la referencia de 30°. El sombreado indica la noche astronómica, cuando el Sol está 18° o más por debajo del horizonte.', 'Haz clic en la gráfica para activar el seguimiento con el ratón y vuelve a hacer clic para fijar la hora. En pantallas táctiles, toca el punto que quieras consultar. El cuadro muestra la hora UTC, la altura, el azimut, la fase y la iluminación.']],
+      ['interpretacion', 'Elige una ventana de observación', ['Para fotografiar cielo profundo, busca tramos de noche astronómica con la Luna bajo el horizonte. Si es visible, valora su altura y su iluminación. En Planificación también puedes consultar la separación respecto al objeto. La gráfica no tiene en cuenta obstáculos locales ni la meteorología.']],
+    ],
+  },
+  en: {
+    title: 'Moon guide', back: 'Back to Moon', index: 'In this guide',
+    intro: 'Compare the Moon’s illumination over five weeks and check its path from your observing location.',
+    sections: [
+      ['location', 'Choose your observing location', ['Pick a preset or enter the latitude and longitude. The coordinates determine the Moon’s altitude and azimuth and the timing of astronomical night.']],
+      ['period', 'Set the period', ['Use the calendar to select a central date, or use the arrows to move it by one week. Click “Update” to apply your changes. The view covers the selected date’s week, the two preceding weeks and the two following weeks.']],
+      ['bars', 'Compare nights', ['Each bar’s height represents the illuminated fraction of the Moon’s disc. Select a day to see its lunar path, or select a week heading to open its first night.']],
+      ['path', 'Read the lunar path', ['The red curve shows lunar altitude from noon to noon in UTC. The geometric horizon is at 0°, and the yellow line marks the 30° reference. The shading indicates astronomical night, when the Sun is at least 18° below the horizon.', 'Click the chart to start following the mouse pointer, and click again to pin the time. On touchscreens, tap the point you want to inspect. The tooltip shows UTC time, altitude, azimuth, phase and illumination.']],
+      ['interpretation', 'Choose an observing window', ['For deep-sky imaging, look for periods of astronomical night when the Moon is below the horizon. If it is visible, consider its altitude and illumination. Planning also shows its angular separation from your target. The chart excludes weather and local obstructions.']],
+    ],
+  },
+} as const;
+const t = content[lang];
+---
+<Layout title={t.title} description={t.intro} lang={lang} languageLinks={languageLinks.moonGuide(base)} focused>
+  <ToolGuideContent content={t} href={moonHref(lang, base)} accent="var(--color-moon)" />
+</Layout>

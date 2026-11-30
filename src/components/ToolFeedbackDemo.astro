@@ -3,7 +3,7 @@ import type { Lang } from '../i18n';
 
 interface Props {
   lang: Lang;
-  tool: 'visibility' | 'planning' | 'analyser' | 'my-night' | 'capture-sequencer';
+  tool: 'visibility' | 'planning' | 'analyser' | 'my-night' | 'capture-sequencer' | 'moon';
   allowNegativeBack?: boolean;
 }
 
@@ -63,7 +63,7 @@ const copy = {
 
 <script>
   type Vote = { vote: 'up' | 'down'; reason?: string; comment?: string; createdAt?: string };
-  type Tool = 'visibility' | 'planning' | 'analyser' | 'my-night' | 'capture-sequencer';
+  type Tool = 'visibility' | 'planning' | 'analyser' | 'my-night' | 'capture-sequencer' | 'moon';
   const key = 'deepskyastro-feedback-v1';
   const visitorKey = 'deepskyastro-feedback-visitor-v1';
   const read = (): Partial<Record<Tool, Vote>> => {

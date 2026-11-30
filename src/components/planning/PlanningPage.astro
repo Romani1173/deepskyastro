@@ -10,6 +10,7 @@ import { PUBLIC_PENDING_OBJECTS } from '../../config/features';
 import { getCollection } from 'astro:content';
 import { photoText } from '../../photoTranslations';
 import { formatCatalogDesignations } from '../../lib/catalog-formatting.mjs';
+import { moonPhaseText } from '../../lib/planning/moon-phases';
 import '../../styles/planning.css';
 import '../../styles/period-calendar.css';
 
@@ -96,11 +97,6 @@ const moonGuide = {
     illumination: 'Lunar illumination changes the interpretation considerably:', bullets: ['0–20%: separation usually matters little.', '20–60%: aim for a separation greater than 50–60°.', 'Over 60%: even beyond 90° it can noticeably brighten the sky background.'],
   },
 }[lang];
-const moonPhaseText = {
-  ca: ['Lluna nova', 'Creixent fina', 'Quart creixent', 'Gibosa creixent', 'Lluna plena', 'Gibosa minvant', 'Quart minvant', 'Minvant fina'],
-  es: ['Luna nueva', 'Creciente fina', 'Cuarto creciente', 'Gibosa creciente', 'Luna llena', 'Gibosa menguante', 'Cuarto menguante', 'Menguante fina'],
-  en: ['New moon', 'Waxing crescent', 'First quarter', 'Waxing gibbous', 'Full moon', 'Waning gibbous', 'Last quarter', 'Waning crescent'],
-}[lang];
 const photos = await getCollection('fotos');
 const latestPhotoByObject = new Map<string, (typeof photos)[number]>();
 for (const photo of [...photos].sort((a, b) => b.data.entorn.data.valueOf() - a.data.entorn.data.valueOf())) {
@@ -122,7 +118,7 @@ const objects = objectsData
   });
 const photographed = objects.filter((object) => object.source === 'gallery');
 const pending = objects.filter((object) => object.source === 'pending');
-const clientData = JSON.stringify({ lang, texts: { ...t, ...apparentSizeText, framing: framingText }, moonPhases: moonPhaseText, objects }).replace(/</g, '\\u003c');
+const clientData = JSON.stringify({ lang, texts: { ...t, ...apparentSizeText, framing: framingText }, moonPhases: moonPhaseText[lang], objects }).replace(/</g, '\\u003c');
 ---
 
 <Layout title={t.title} description={t.intro} lang={lang} languageLinks={languageLinks.planning(base)} focused>
@@ -305,6 +301,9 @@ const clientData = JSON.stringify({ lang, texts: { ...t, ...apparentSizeText, fr
 
 <script type="application/json" id="planning-data" set:html={clientData}></script>
 <script>
+  import { locationPresets } from '../../lib/planning/location-presets';
+  import { renderNightChart } from '../../lib/planning/night-chart';
+  import { moonPhaseIcons, moonPhaseIndex } from '../../lib/planning/moon-phases';
   import { analyzeWeek, isoWeekStart, isoWeeksInYear } from '../../lib/planning/engine.mjs';
   import { loadPlanningSession, savePlanningSession } from '../../lib/planning/session.mjs';
   import { findLocalObject, resolveSimbad } from '../../lib/planning/simbad.mjs';
@@ -530,16 +529,6 @@ const clientData = JSON.stringify({ lang, texts: { ...t, ...apparentSizeText, fr
     const angle = framingPanel?.querySelector<HTMLOutputElement>('[data-framing-angle]');
     if (angle) angle.value = `${framingAngle}°`;
   }
-  const locationPresets: Record<string, { name: string; latitudeDeg: number; longitudeDeg: number }> = {
-    lampolla: { name: 'L’Ampolla', latitudeDeg: 40.80194, longitudeDeg: 0.69361 },
-    barcelona: { name: 'Barcelona', latitudeDeg: 41.3926, longitudeDeg: 2.1865 },
-    pujalt: { name: 'Pujalt', latitudeDeg: 41.717479, longitudeDeg: 1.424563 },
-    huesca: { name: 'Huesca', latitudeDeg: 42.139166, longitudeDeg: -0.407826 },
-    lleida: { name: 'Lleida', latitudeDeg: 41.617207, longitudeDeg: 0.625766 },
-    tarragona: { name: 'Tarragona', latitudeDeg: 41.119005, longitudeDeg: 1.245268 },
-    girona: { name: 'Girona', latitudeDeg: 41.9738, longitudeDeg: 2.817016 },
-    vilanova: { name: 'Vilanova i la Geltrú', latitudeDeg: 41.222704, longitudeDeg: 1.72398 },
-  };
   const updateWeekRange = () => {
     if (!weekMonth || !weekDays) return;
     const year = Number(field('year').value);
@@ -1210,78 +1199,24 @@ const clientData = JSON.stringify({ lang, texts: { ...t, ...apparentSizeText, fr
     rows.querySelectorAll<HTMLButtonElement>('[data-select-night]').forEach((button) => button.addEventListener('click', () => selectNight(button.dataset.selectNight)));
   };
 
-  const svgNode = (name: string, attributes: Record<string, string>) => {
-    const node = document.createElementNS('http://www.w3.org/2000/svg', name);
-    Object.entries(attributes).forEach(([key, value]) => node.setAttribute(key, value));
-    return node;
-  };
   const renderChart = () => {
     if (!chart || !selectedNight) return;
-    chart.replaceChildren();
     const samples = selectedNight.samples;
-    const left = 58, right = 980, top = 18, bottom = 375;
-    const x = (index: number) => left + index / (samples.length - 1) * (right - left);
-    const y = (altitude: number) => bottom - (Math.max(-90, Math.min(90, altitude)) + 90) / 180 * (bottom - top);
-    selectedNight.intervals.astronomicalNight.forEach((period: any) => {
-      const startIndex = (Date.parse(period.startUtc) - Date.parse(samples[0].timestampUtc)) / 300000;
-      const endIndex = (Date.parse(period.endUtc) - Date.parse(samples[0].timestampUtc)) / 300000;
-      chart.append(svgNode('rect', { x: String(x(startIndex)), y: String(top), width: String(x(endIndex) - x(startIndex)), height: String(bottom - top), class: 'planning-chart__darkness' }));
-    });
-    [-90, -60, -30, 0, 30, 60, 90].forEach((tick) => {
-      chart.append(svgNode('line', { x1: String(left), x2: String(right), y1: String(y(tick)), y2: String(y(tick)), class: tick === 30 ? 'planning-chart__reference-30' : 'planning-chart__grid' }));
-      const label = svgNode('text', { x: '48', y: String(y(tick) + 4), 'text-anchor': 'end', class: 'planning-chart__label' }); label.textContent = `${tick}°`; chart.append(label);
-    });
-    if (altitudeThreshold() !== 30) chart.append(svgNode('line', { x1: String(left), x2: String(right), y1: String(y(altitudeThreshold())), y2: String(y(altitudeThreshold())), class: 'planning-chart__threshold' }));
-    const path = (key: string, className: string, selectedSamples = samples) => chart.append(svgNode('polyline', { points: selectedSamples.map((sample: any) => `${x(samples.indexOf(sample))},${y(sample[key])}`).join(' '), class: className }));
-    const nightSegments = (key: string, className: string) => {
-      let segment: any[] = [];
-      samples.forEach((sample: any, index: number) => {
-        if (sample.isAstronomicalNight) segment.push(sample);
-        if ((!sample.isAstronomicalNight || index === samples.length - 1) && segment.length) { if (segment.length > 1) path(key, className, segment); segment = []; }
-      });
-    };
-    path('objectAltitudeDeg', 'planning-chart__object-context'); path('moonAltitudeDeg', 'planning-chart__moon-context');
-    nightSegments('objectAltitudeDeg', 'planning-chart__object'); nightSegments('moonAltitudeDeg', 'planning-chart__moon');
-    for (let hour = 0; hour <= 24; hour += 2) {
-      const index = hour * 12;
-      const label = svgNode('text', { x: String(x(index)), y: '403', 'text-anchor': 'middle', class: 'planning-chart__label' });
-      label.textContent = `${samples[index].timestampUtc.slice(11, 16)}`; chart.append(label);
-    }
-    const utc = svgNode('text', { x: String(right), y: '422', 'text-anchor': 'end', class: 'planning-chart__utc' }); utc.textContent = 'UTC'; chart.append(utc);
-    const cursor = svgNode('line', { x1: String(left), x2: String(left), y1: String(top), y2: String(bottom), class: 'planning-chart__cursor' }); chart.append(cursor);
-    const showSample = (index: number, tooltipLeft: number) => {
-      const sample = samples[index]; const cursorX = x(index); cursor.removeAttribute('hidden'); cursor.setAttribute('x1', String(cursorX)); cursor.setAttribute('x2', String(cursorX));
-      if (tooltip && chart) {
-        tooltip.hidden = false;
-        tooltip.innerHTML = `<strong>${time(sample.timestampUtc)}</strong><span>${config.texts.objectCurve}: ${degrees(sample.objectAltitudeDeg)} · ${config.texts.azimuth}: ${degrees(sample.objectAzimuthDeg)}</span><span>${config.texts.moonCurve}: ${degrees(sample.moonAltitudeDeg)} · ${config.texts.illumination}: ${percent(sample.moonIlluminationFraction)}</span><span>${config.texts.separation}: ${degrees(sample.moonSeparationDeg)} · ${config.texts.sun}: ${degrees(sample.sunAltitudeDeg)}</span>`;
-        const edgePadding = 12;
-        const desiredLeft = tooltipLeft / 100 * chart.clientWidth;
-        const halfTooltipWidth = tooltip.offsetWidth / 2;
-        const ordinateAxisWidth = chart.clientWidth * (left / 1000);
-        const minimumLeft = ordinateAxisWidth + halfTooltipWidth + edgePadding;
-        const maximumLeft = chart.clientWidth - halfTooltipWidth - edgePadding;
-        tooltip.style.left = `${Math.max(minimumLeft, Math.min(maximumLeft, desiredLeft))}px`;
-      }
-    };
-    const inspect = (event: PointerEvent) => {
-      const rect = chart.getBoundingClientRect();
-      const viewX = (event.clientX - rect.left) / rect.width * 1000;
-      const index = Math.max(0, Math.min(samples.length - 1, Math.round((viewX - left) / (right - left) * (samples.length - 1))));
-      showSample(index, (event.clientX - rect.left) / rect.width * 100);
-    };
-    chart.onpointermove = inspect; chart.onpointerdown = (event) => { chart.setPointerCapture(event.pointerId); inspect(event); };
     const initialIndex = samples.reduce((best: number, sample: any, index: number) => sample.isAstronomicalNight && sample.objectAltitudeDeg > samples[best].objectAltitudeDeg ? index : best, samples.findIndex((sample: any) => sample.isAstronomicalNight));
-    const safeInitialIndex = initialIndex >= 0 ? initialIndex : Math.floor(samples.length / 2);
-    showSample(safeInitialIndex, x(safeInitialIndex) / 10);
+    renderNightChart(chart, tooltip, selectedNight, {
+      initialIndex,
+      showObject: true,
+      threshold: altitudeThreshold(),
+      describe: (sample) => `<strong>${time(sample.timestampUtc)}</strong><span>${config.texts.objectCurve}: ${degrees(sample.objectAltitudeDeg)} · ${config.texts.azimuth}: ${degrees(sample.objectAzimuthDeg)}</span><span>${config.texts.moonCurve}: ${degrees(sample.moonAltitudeDeg)} · ${config.texts.illumination}: ${percent(sample.moonIlluminationFraction)}</span><span>${config.texts.separation}: ${degrees(sample.moonSeparationDeg)} · ${config.texts.sun}: ${degrees(sample.sunAltitudeDeg)}</span>`,
+    });
   };
   const selectNight = (date?: string) => {
     selectedNight = analysis?.nights.find((night: any) => night.nightDateUtc === date) ?? analysis?.nights[0];
     root.querySelector<HTMLElement>('[data-night-date]')!.textContent = `${selectedNight.nightDateUtc} · UTC`;
     const nightSamples = selectedNight.samples.filter((sample: any) => sample.isAstronomicalNight);
     const lunarSample = nightSamples[Math.floor(nightSamples.length / 2)] ?? selectedNight.samples[Math.floor(selectedNight.samples.length / 2)];
-    const phaseIndex = Math.floor(((lunarSample.moonPhaseDeg ?? 0) + 22.5) / 45) % 8;
-    const phaseIcons = ['🌑', '🌒', '🌓', '🌔', '🌕', '🌖', '🌗', '🌘'];
-    root.querySelector<HTMLElement>('[data-planning-moon-phase-icon]')!.textContent = phaseIcons[phaseIndex];
+    const phaseIndex = moonPhaseIndex(lunarSample.moonPhaseDeg ?? 0);
+    root.querySelector<HTMLElement>('[data-planning-moon-phase-icon]')!.textContent = moonPhaseIcons[phaseIndex];
     root.querySelector<HTMLElement>('[data-planning-moon-phase-label]')!.textContent = config.moonPhases[phaseIndex];
     root.querySelector<HTMLElement>('[data-planning-moon-phase-percent]')!.textContent = percent(lunarSample.moonIlluminationFraction);
     renderRows(); renderChart(); persist();

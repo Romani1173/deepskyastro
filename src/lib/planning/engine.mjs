@@ -21,32 +21,51 @@ const angularSeparation = (a, b) => {
 
 const round = (value, decimals = 4) => Number(value.toFixed(decimals));
 
+function lunarPosition(date, observer) {
+  const moon = horizontal(Body.Moon, date, observer);
+  const sunAltitudeDeg = round(horizontal(Body.Sun, date, observer).altitude);
+  return {
+    moon,
+    sample: {
+      timestampUtc: date.toISOString(),
+      moonAltitudeDeg: round(moon.altitude),
+      moonAzimuthDeg: round(moon.azimuth),
+      moonIlluminationFraction: round(Illumination(Body.Moon, date).phase_fraction, 6),
+      moonPhaseDeg: round(MoonPhase(date), 4),
+      sunAltitudeDeg,
+      isAstronomicalNight: sunAltitudeDeg <= TWILIGHT_DEG,
+      isMoonUp: round(moon.altitude) >= 0,
+    },
+  };
+}
+
 export function sampleInstant({ date, location, object, objectLimitDeg = OBJECT_LIMIT_DEG }) {
   const observer = new Observer(location.latitudeDeg, location.longitudeDeg, location.elevationM ?? 0);
   DefineStar(STAR, object.raDeg / 15, object.decDeg, 1000);
   const target = horizontal(STAR, date, observer);
-  const moon = horizontal(Body.Moon, date, observer);
-  const sun = horizontal(Body.Sun, date, observer);
-  const illumination = Illumination(Body.Moon, date).phase_fraction;
+  const { moon, sample } = lunarPosition(date, observer);
   const objectAltitudeDeg = round(target.altitude);
-  const moonAltitudeDeg = round(moon.altitude);
-  const sunAltitudeDeg = round(sun.altitude);
   return {
-    timestampUtc: date.toISOString(),
+    ...sample,
     objectAltitudeDeg,
     objectAzimuthDeg: round(target.azimuth),
-    moonAltitudeDeg,
-    moonAzimuthDeg: round(moon.azimuth),
-    moonIlluminationFraction: round(illumination, 6),
-    moonPhaseDeg: round(MoonPhase(date), 4),
     moonSeparationDeg: round(angularSeparation(target, moon)),
-    sunAltitudeDeg,
-    isAstronomicalNight: sunAltitudeDeg <= TWILIGHT_DEG,
     isObjectAbove30: objectAltitudeDeg > objectLimitDeg,
     isObjectAboveLimit: objectAltitudeDeg > objectLimitDeg,
-    isEffective: sunAltitudeDeg <= TWILIGHT_DEG && objectAltitudeDeg > objectLimitDeg,
-    isMoonUp: moonAltitudeDeg >= 0,
+    isEffective: sample.isAstronomicalNight && objectAltitudeDeg > objectLimitDeg,
   };
+}
+
+export function analyzeMoonNight({ nightDateUtc, location, sampleMinutes = SAMPLE_MINUTES }) {
+  const observer = new Observer(location.latitudeDeg, location.longitudeDeg, location.elevationM ?? 0);
+  const start = Date.parse(`${nightDateUtc}T12:00:00.000Z`);
+  const samples = [];
+  for (let timestamp = start; timestamp <= start + 86_400_000; timestamp += sampleMinutes * 60_000) {
+    samples.push(lunarPosition(new Date(timestamp), observer).sample);
+  }
+  const astronomicalNight = thresholdIntervals(samples, (sample) => sample.sunAltitudeDeg, TWILIGHT_DEG, 'below');
+  const moonUp = thresholdIntervals(samples, (sample) => sample.moonAltitudeDeg, 0, 'above');
+  return { nightDateUtc, samples, intervals: { astronomicalNight, moonUp } };
 }
 
 const crossingTime = (left, right, selector, threshold) => {

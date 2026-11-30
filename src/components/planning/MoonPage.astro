@@ -1,0 +1,302 @@
+---
+import type { Lang } from '../../i18n';
+import { languageLinks, moonGuideHref, moonTitles, sessionPreparationHref, localeFor } from '../../i18n';
+import Layout from '../../layouts/Layout.astro';
+import SessionToolLink from '../SessionToolLink.astro';
+import ToolFeedbackDemo from '../ToolFeedbackDemo.astro';
+import { locationPresets } from '../../lib/planning/location-presets';
+import SiteMapIcon from '../SiteMapIcon.astro';
+import { moonPhaseText } from '../../lib/planning/moon-phases';
+import '../../styles/planning.css';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const title = moonTitles[lang];
+const guide = { ca: 'Guia de Lluna', es: 'Guía de Luna', en: 'Moon guide' }[lang];
+const t = {
+  ca: {
+    intro: 'Consulta la trajectòria, la fase i la il·luminació de la Lluna des del teu lloc d’observació.',
+    preset: 'Lloc', custom: 'Personalitzat', locationHelp: 'La ubicació determina l’altura i l’azimut de la Lluna i l’horari de la nit astronòmica.', location: 'Lloc d’observació', latitude: 'Latitud', longitude: 'Longitud',
+    period: 'Període', anchor: 'Data central de referència', previous: 'Setmana anterior', next: 'Setmana següent', calculate: 'Actualitza',
+    overview: 'Cinc setmanes lunars', choose: 'Tria una setmana o una nit. L’altura de les barres indica el percentatge il·luminat.',
+    week: 'Setmana', detail: 'Trajectòria lunar', darkness: 'Nit astronòmica', sun: 'Sol', height: 'Altura', azimuth: 'Azimut', illumination: 'Il·luminació',
+    help: 'Fes clic o toca la gràfica per activar el seguiment del cursor. Repeteix-ho per fixar l’hora. Els trams fora de la nit astronòmica es mostren atenuats.',
+  },
+  es: {
+    intro: 'Consulta la trayectoria, la fase y la iluminación de la Luna desde tu lugar de observación.',
+    preset: 'Lugar', custom: 'Personalizado', locationHelp: 'La ubicación determina la altura y el azimut de la Luna y el horario de la noche astronómica.', location: 'Lugar de observación', latitude: 'Latitud', longitude: 'Longitud',
+    period: 'Período', anchor: 'Fecha central de referencia', previous: 'Semana anterior', next: 'Semana siguiente', calculate: 'Actualizar',
+    overview: 'Cinco semanas lunares', choose: 'Elige una semana o una noche. La altura de las barras indica el porcentaje iluminado.',
+    week: 'Semana', detail: 'Trayectoria lunar', darkness: 'Noche astronómica', sun: 'Sol', height: 'Altura', azimuth: 'Azimut', illumination: 'Iluminación',
+    help: 'Haz clic o toca la gráfica para activar el seguimiento del cursor. Repite para fijar la hora. Los tramos fuera de la noche astronómica aparecen atenuados.',
+  },
+  en: {
+    intro: 'Check the Moon’s path, phase and illumination from your observing location.',
+    preset: 'Location', custom: 'Custom', locationHelp: 'Your location determines the Moon’s altitude and azimuth and the timing of astronomical night.', location: 'Observing location', latitude: 'Latitude', longitude: 'Longitude',
+    period: 'Period', anchor: 'Central reference date', previous: 'Previous week', next: 'Next week', calculate: 'Update',
+    overview: 'Five lunar weeks', choose: 'Choose a week or a night. Bar height shows the illuminated percentage.',
+    week: 'Week', detail: 'Lunar path', darkness: 'Astronomical night', sun: 'Sun', height: 'Altitude', azimuth: 'Azimuth', illumination: 'Illumination',
+    help: 'Click or tap the chart to start tracking. Click or tap again to pin the time. Sections outside astronomical night are dimmed.',
+  },
+}[lang];
+const data = JSON.stringify({ ...t, locale: localeFor(lang), phases: moonPhaseText[lang] }).replace(/</g, '\\u003c');
+---
+
+<Layout title={title} description={t.intro} lang={lang} languageLinks={languageLinks.moon(base)} focused>
+  <main class="planning" data-moon-root>
+    <SessionToolLink lang={lang} href={sessionPreparationHref(lang, base)} />
+    <header class="planning__header">
+      <h1>{title}</h1>
+      <p>{t.intro}</p>
+      <a class="planning-guide-link moon-guide-link" href={moonGuideHref(lang, base)}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 5.5c3.2-.8 5.9-.3 8.5 1.6v12c-2.6-1.9-5.3-2.4-8.5-1.6zM20.5 5.5c-3.2-.8-5.9-.3-8.5 1.6v12c2.6-1.9 5.3-2.4 8.5-1.6z" /></svg>
+        <span>{guide}</span>
+      </a>
+    </header>
+    <form class="planning-controls">
+      <fieldset class="planning-panel">
+        <legend>{t.location}</legend>
+        <div class="planning-fields planning-fields--location" role="group" aria-describedby="moon-location-help">
+          <label class="moon-location-preset">
+            <span>{t.preset}</span>
+            <span class="planning-stepper">
+              <button type="button" data-location-step="-1" aria-label={`◀ ${t.preset}`}>‹</button>
+              <select name="locationName">
+                <option value="">{t.custom}</option>
+                {Object.values(locationPresets).map(({ name }) => <option value={name}>{name}</option>)}
+              </select>
+              <button type="button" data-location-step="1" aria-label={`${t.preset} ▶`}>›</button>
+            </span>
+          </label>
+          <label><span>{t.latitude}</span><input name="latitude" type="number" step="any" min="-90" max="90" required /></label>
+          <label><span>{t.longitude}</span><input name="longitude" type="number" step="any" min="-180" max="180" required /></label>
+        </div>
+        <p id="moon-location-help" class="planning-chart-help">{t.locationHelp}</p>
+      </fieldset>
+      <fieldset class="planning-panel">
+        <legend>{t.period}</legend>
+        <label><span>{t.anchor} · UTC</span>
+          <span class="planning-stepper">
+            <button type="button" data-week-shift="-7" aria-label={t.previous}>‹</button>
+            <span class="moon-date">
+              <input name="anchor" type="date" min="1900-01-15" max="2099-12-15" required />
+              <span class="moon-date__icon" aria-hidden="true"><SiteMapIcon name="planning" /></span>
+            </span>
+            <button type="button" data-week-shift="7" aria-label={t.next}>›</button>
+          </span>
+        </label>
+        <button class="planning-guide-link moon-update" type="submit">{t.calculate}</button>
+      </fieldset>
+    </form>
+
+    <section class="planning-night moon-overview">
+      <div class="planning-section-heading"><h2>{t.overview}</h2><span class="planning-week-context" data-moon-week-label aria-live="polite"></span></div>
+      <p class="planning-chart-help">{t.choose}</p>
+      <div class="planning-table-wrap moon-weeks" data-moon-weeks></div>
+    </section>
+
+    <section class="planning-night">
+      <div class="planning-section-heading planning-section-heading--night">
+        <p data-night-date aria-live="polite"></p>
+        <h2>{t.detail}</h2>
+        <div class="planning-night-lunar">
+          <strong class="planning-night-phase"><span data-planning-moon-phase-icon aria-hidden="true"></span><span data-phase></span><small data-illumination></small></strong>
+        </div>
+      </div>
+      <div class="planning-legend"><span class="planning-legend__moon">— {title}</span><span class="moon-reference">┄ 30°</span><span class="planning-legend__darkness">■ {t.darkness} – {t.sun} &lt; −18° · <strong class="moon-darkness-duration" data-darkness-duration aria-live="polite"></strong></span></div>
+      <div class="planning-chart">
+        <svg viewBox="0 0 1000 430" role="img" aria-label={t.detail} data-moon-chart></svg>
+        <div class="planning-tooltip" data-moon-tooltip hidden></div>
+      </div>
+      <p class="planning-chart-help">{t.help}</p>
+    </section>
+    <ToolFeedbackDemo lang={lang} tool="moon" allowNegativeBack />
+  </main>
+</Layout>
+
+<script type="application/json" id="moon-data" set:html={data}></script>
+<script>
+  import { analyzeMoonNight, OBJECT_LIMIT_DEG } from '../../lib/planning/engine.mjs';
+  import { locationPresets } from '../../lib/planning/location-presets';
+  import { loadPlanningSession } from '../../lib/planning/session.mjs';
+  import { moonPhaseIcons, moonPhaseIndex } from '../../lib/planning/moon-phases';
+  import { renderNightChart } from '../../lib/planning/night-chart';
+
+  const t = JSON.parse(document.querySelector('#moon-data')!.textContent!);
+  const root = document.querySelector<HTMLElement>('[data-moon-root]')!;
+  const form = root.querySelector('form')!;
+  const input = (name: string) => form.elements.namedItem(name) as HTMLInputElement;
+  const weeks = root.querySelector<HTMLElement>('[data-moon-weeks]')!;
+  const chart = root.querySelector<SVGSVGElement>('[data-moon-chart]')!;
+  const tooltip = root.querySelector<HTMLElement>('[data-moon-tooltip]')!;
+  const dateFormat = new Intl.DateTimeFormat(t.locale, { month: 'short', day: 'numeric', timeZone: 'UTC' });
+  const percent = new Intl.NumberFormat(t.locale, { style: 'percent' });
+  const degrees = new Intl.NumberFormat(t.locale, { maximumFractionDigits: 1 });
+  const asDate = (date: string) => new Date(date + 'T12:00:00Z');
+  const dateKey = (date: Date) => date.toISOString().slice(0, 10);
+  const shift = (date: string, days: number) => dateKey(new Date(asDate(date).getTime() + days * 86_400_000));
+  const monday = (date: string) => shift(date, -((asDate(date).getUTCDay() + 6) % 7));
+  const locationFromForm = () => ({
+    latitudeDeg: input('latitude').valueAsNumber, longitudeDeg: input('longitude').valueAsNumber,
+  });
+  const reference = input('anchor');
+  const saved = loadPlanningSession(localStorage);
+  input('latitude').value = String(saved.location.latitudeDeg);
+  input('longitude').value = String(saved.location.longitudeDeg);
+  const preset = form.elements.namedItem('locationName') as HTMLSelectElement;
+  const presets = Object.values(locationPresets);
+  const matchPreset = () => {
+    const { latitudeDeg, longitudeDeg } = locationFromForm();
+    preset.value = presets.find((place) => place.latitudeDeg === latitudeDeg && place.longitudeDeg === longitudeDeg)?.name ?? '';
+  };
+  const applyPreset = () => {
+    const place = presets.find(({ name }) => name === preset.value);
+    if (!place) return;
+    input('latitude').value = String(place.latitudeDeg);
+    input('longitude').value = String(place.longitudeDeg);
+  };
+  matchPreset();
+  preset.addEventListener('change', applyPreset);
+  ['latitude', 'longitude'].forEach((name) => input(name).addEventListener('input', matchPreset));
+  root.querySelectorAll<HTMLButtonElement>('[data-location-step]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const index = preset.selectedIndex - 1;
+      const direction = Number(button.dataset.locationStep);
+      const next = index < 0 ? (direction > 0 ? 0 : presets.length - 1) : (index + direction + presets.length) % presets.length;
+      preset.value = presets[next].name;
+      applyPreset();
+    });
+  });
+  reference.value = dateKey(new Date());
+  let selectedDate = reference.value;
+  let selectedWeek = monday(selectedDate);
+  let location = locationFromForm();
+
+  const lunarSample = (night: ReturnType<typeof analyzeMoonNight>) => {
+    const dark = night.samples.filter((sample) => sample.isAstronomicalNight);
+    return dark[Math.floor(dark.length / 2)] ?? night.samples[Math.floor(night.samples.length / 2)];
+  };
+  const weekLabel = (start: string) => `${dateFormat.formatRange(asDate(start), asDate(shift(start, 6)))} · UTC`;
+  function selectNight(date: string) {
+    selectedDate = date;
+    selectedWeek = monday(date);
+    weeks.querySelectorAll<HTMLButtonElement>('[data-date], [data-week]').forEach((button) => {
+      button.setAttribute('aria-pressed', String(button.dataset.date === selectedDate || button.dataset.week === selectedWeek));
+    });
+    root.querySelector('[data-moon-week-label]')!.textContent = weekLabel(selectedWeek);
+    const night = analyzeMoonNight({ nightDateUtc: date, location });
+    const duration = Math.round(night.intervals.astronomicalNight.reduce((total, interval) => total + interval.durationMinutes, 0));
+    root.querySelector('[data-darkness-duration]')!.textContent = `${Math.floor(duration / 60)} h ${duration % 60} min`;
+    const sample = lunarSample(night);
+    const phase = moonPhaseIndex(sample.moonPhaseDeg);
+    root.querySelector('[data-night-date]')!.textContent = `${date} · UTC`;
+    root.querySelector('[data-planning-moon-phase-icon]')!.textContent = moonPhaseIcons[phase];
+    root.querySelector('[data-phase]')!.textContent = t.phases[phase];
+    root.querySelector('[data-illumination]')!.textContent = percent.format(sample.moonIlluminationFraction);
+    renderNightChart(chart, tooltip, night, {
+      threshold: OBJECT_LIMIT_DEG,
+      pinCursor: true,
+      initialIndex: night.samples.indexOf(sample),
+      describe: (point) => `<strong>${point.timestampUtc.slice(11, 16)} UTC</strong><span>${t.height}: ${degrees.format(point.moonAltitudeDeg)}° · ${t.azimuth}: ${degrees.format(point.moonAzimuthDeg)}°</span><span>${t.phases[moonPhaseIndex(point.moonPhaseDeg)]} · ${t.illumination}: ${percent.format(point.moonIlluminationFraction)}</span>`,
+    });
+  }
+
+  function renderPeriod() {
+    const start = monday(reference.value);
+    location = locationFromForm();
+    weeks.replaceChildren();
+    for (let relativeWeek = -2; relativeWeek <= 2; relativeWeek++) {
+      const firstDate = shift(start, relativeWeek * 7);
+      const group = document.createElement('div');
+      group.className = 'moon-week';
+      const week = document.createElement('button');
+      week.type = 'button';
+      week.dataset.week = firstDate;
+      week.textContent = dateFormat.formatRange(asDate(firstDate), asDate(shift(firstDate, 6)));
+      week.setAttribute('aria-label', `${t.week} ${weekLabel(firstDate)}`);
+      group.append(week);
+      const days = document.createElement('div');
+      days.className = 'moon-days';
+      for (let offset = 0; offset < 7; offset++) {
+        const date = shift(firstDate, offset);
+        const sample = lunarSample(analyzeMoonNight({ nightDateUtc: date, location, sampleMinutes: 30 }));
+        const phase = moonPhaseIndex(sample.moonPhaseDeg);
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.dataset.date = date;
+        button.title = `${dateFormat.format(asDate(date))} · ${t.phases[phase]} · ${percent.format(sample.moonIlluminationFraction)}`;
+        button.setAttribute('aria-label', button.title);
+        const bar = document.createElement('span');
+        bar.className = 'moon-bar';
+        bar.style.setProperty('--moon-fraction', String(sample.moonIlluminationFraction));
+        bar.setAttribute('aria-hidden', 'true');
+        button.append(bar, String(asDate(date).getUTCDate()));
+        days.append(button);
+      }
+      group.append(days);
+      weeks.append(group);
+    }
+    selectNight(reference.value);
+    const centralWeek = weeks.children[2] as HTMLElement;
+    weeks.scrollLeft = centralWeek.offsetLeft - weeks.offsetLeft + (centralWeek.offsetWidth - weeks.clientWidth) / 2;
+  }
+  weeks.addEventListener('click', (event) => {
+    const button = (event.target as Element).closest<HTMLButtonElement>('button');
+    const date = button?.dataset.date ?? button?.dataset.week;
+    if (date) selectNight(date);
+  });
+  form.addEventListener('submit', (event) => { event.preventDefault(); renderPeriod(); });
+  root.querySelectorAll<HTMLButtonElement>('[data-week-shift]').forEach((button) => {
+    button.addEventListener('click', () => {
+      if (!reference.reportValidity()) return;
+      const date = shift(reference.value, Number(button.dataset.weekShift));
+      if (date < reference.min || date > reference.max) return;
+      reference.value = date;
+    });
+  });
+  renderPeriod();
+</script>
+
+<style is:global>
+  .planning[data-moon-root] { --planning-gold: var(--color-moon); --color-accent: var(--color-moon); }
+  [data-moon-root] .planning-night {
+    border-color: rgb(var(--color-moon-rgb) / .42);
+    background: radial-gradient(ellipse at top right, rgb(var(--color-moon-rgb) / .10), transparent 45%), #101622;
+    box-shadow: inset 3px 0 0 rgb(var(--color-moon-rgb) / .74);
+  }
+  [data-moon-root] .planning-chart { border-color: rgb(var(--color-moon-rgb) / .32); }
+  [data-moon-root] .planning-night-lunar { flex: 0 1 auto; }
+  [data-moon-root] .planning-section-heading--night h2,
+  [data-moon-root] .planning-night-phase { font-size: clamp(1.05rem, 2vw, 1.18rem); }
+  [data-moon-root] .planning-night-phase { flex-wrap: wrap; }
+  [data-moon-root] .moon-darkness-duration { color: var(--color-moon); }
+  [data-moon-root] .moon-reference { color: #f2dd7b; }
+  .moon-date { position: relative; min-width: 0; }
+  .moon-date input { border-radius: 0; padding-inline-end: 2.8rem; color-scheme: dark; }
+  .moon-date__icon { position: absolute; inset: 0 .65rem 0 auto; display: grid; place-items: center; color: var(--color-moon); pointer-events: none; }
+  .moon-date input::-webkit-calendar-picker-indicator { position: absolute; right: 0; inset-block: 0; width: 2.55rem; height: auto; opacity: 0; cursor: pointer; }
+  [data-moon-root] .planning-night-phase [data-planning-moon-phase-icon] { font-size: clamp(2.7rem, 5vw, 3.5rem); }
+  [data-moon-root] .planning-night-phase small { font-size: clamp(1.3rem, 3.2vw, 2rem); }
+  [data-moon-root] :is(.moon-update, .moon-guide-link) {
+    margin: .75rem 0 0 auto;
+    cursor: pointer;
+    color: var(--color-moon);
+    border-color: rgb(var(--color-moon-rgb) / .58);
+    background: rgb(var(--color-moon-rgb) / .11);
+  }
+  [data-moon-root] :is(.moon-update, .moon-guide-link)::before { background: var(--color-moon); }
+  [data-moon-root] :is(.moon-update, .moon-guide-link):is(:hover, :focus-visible) { background: rgb(var(--color-moon-rgb) / .2); }
+  [data-moon-root] .planning-chart svg { cursor: crosshair; }
+  .moon-overview { margin-top: 1.1rem; }
+  .moon-overview + .planning-night { margin-top: .9rem; }
+  .moon-weeks { display: grid; grid-template-columns: repeat(5, minmax(12rem, 1fr)); gap: .45rem; margin-top: .75rem; overflow-x: auto; }
+  .moon-week { display: grid; gap: .3rem; padding: .3rem; }
+  .moon-week button { font: inherit; color: var(--color-muted); background: transparent; border: 1px solid transparent; border-radius: .4rem; cursor: pointer; }
+  .moon-week > button { padding: .35rem; white-space: nowrap; }
+  .moon-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .1rem; }
+  .moon-days button { display: grid; justify-items: center; gap: .25rem; padding: .25rem 0; font-size: .73rem; }
+  .moon-week button:is(:hover, [aria-pressed="true"]) { color: var(--planning-gold); border-color: var(--planning-gold); }
+  .moon-bar { position: relative; width: .45rem; height: 2rem; }
+  .moon-bar::after { content: ''; position: absolute; inset: auto 0 0; height: max(2px, calc(var(--moon-fraction) * 100%)); background: currentColor; border-radius: .15rem; }
+</style>
