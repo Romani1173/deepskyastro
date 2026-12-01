@@ -63,7 +63,7 @@
 - El texto web de cada idioma va en `src/content/articulos-texto/<clave>/ca.md` y `es.md` (Markdown con títulos `##`/`###`, listas, notas `>` e imágenes). Sus figuras se guardan en `src/assets/articulos/<clave>/` y se enlazan como `../../../assets/articulos/<clave>/<archivo>`; Astro las convierte a WebP. Cada imagen necesita un texto alternativo descriptivo en su idioma.
 - La URL usa el `slug` del artículo; para un slug distinto en castellano, poner `ruta: "..."` en el frontmatter de `es.md` (nunca `slug:`, que Astro usa como identificador).
 - Si existe el texto web, la lista de artículos enlaza a la página web (con tiempo de lectura) y el PDF queda como descarga al final del artículo. Si un artículo solo tiene PDF, la lista muestra los botones de PDF como antes.
-- No hay versión inglesa del texto: la lista en inglés enlaza a las versiones catalana y castellana.
+- La versión inglesa (`en.md`, con `ruta:` en inglés) es una traducción del original en castellano: la página lo indica bajo el autor («Translated from Spanish», con enlace) y lo declara en los datos estructurados (`translationOfWork`). Al cambiar el texto castellano de un artículo, revisar también su `en.md`. Si un artículo no tiene `en.md`, la lista en inglés enlaza a las versiones catalana y castellana.
 - Las tarjetas de artículo salen de `src/components/ArticleCard.astro` (lista y bloque «Continua llegint» al final de cada artículo). Todas comparten tamaño de imagen y título; la más reciente solo lleva la etiqueta «Més recent» y un borde algo más marcado. Toda la tarjeta es el enlace.
 - La lista se filtra por tema (`tema` del artículo); al añadir un tema nuevo, añadir su nombre en `topicNames` de `src/lib/articles.ts`.
 

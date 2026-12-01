@@ -498,6 +498,8 @@ main { padding: 1rem 0 4rem; }
 .article-detail__header h1 { max-width: 800px; margin: .7rem auto; font-size: clamp(2rem, 6vw, 3.8rem); line-height: 1.08; }
 .article-detail__summary { max-width: 700px; margin: 1rem auto; color: var(--color-muted); font-size: 1.08rem; line-height: 1.7; }
 .article-detail__author { margin: .75rem 0 0; font-weight: 700; }
+.article-detail__translation { margin: .35rem 0 0; color: var(--color-muted); font-size: .9rem; }
+.article-detail__translation a { color: inherit; text-decoration: underline; text-underline-offset: .2em; }
 .article-detail__cover { margin: 2rem 0; overflow: hidden; border: 1px solid var(--color-border); border-radius: 1rem; background: #05070c; }
 .article-detail__cover img { display: block; width: 100%; max-height: 560px; object-fit: contain; }
 .article-toc { margin: 2rem 0; padding: 1.25rem 1.4rem; border: 1px solid var(--color-border); border-radius: .8rem; background: var(--color-surface); }
@@ -518,7 +520,8 @@ main { padding: 1rem 0 4rem; }
 .article-prose blockquote { margin: 1.5rem 0; padding: 1rem 1.2rem; border-left: 3px solid var(--color-accent); background: var(--color-surface); color: var(--color-muted); }
 .article-prose img { display: block; box-sizing: border-box; width: auto; max-width: min(100%, 780px); max-height: 720px; margin: 1.75rem auto; padding: 0; border: 0; border-radius: .35rem; background: transparent; object-fit: contain; }
 .article-prose img[alt="Referència de grups de taques solars"],
-.article-prose img[alt="Referencia de grupos de manchas solares"] { width: 620px !important; max-width: 100%; height: auto; }
+.article-prose img[alt="Referencia de grupos de manchas solares"],
+.article-prose img[alt="Sunspot group reference"] { width: 620px !important; max-width: 100%; height: auto; }
 .article-prose code { padding: .1em .35em; border-radius: .3rem; background: var(--color-surface); font-family: var(--font-technical); font-size: .86em; overflow-wrap: anywhere; }
 .article-prose pre { overflow-x: auto; margin: 1.5rem 0; padding: 1rem 1.2rem; border: 1px solid var(--color-border); border-radius: .6rem; background: var(--color-surface) !important; line-height: 1.55; }
 .article-prose pre code { padding: 0; background: none; font-size: .84rem; overflow-wrap: normal; }
