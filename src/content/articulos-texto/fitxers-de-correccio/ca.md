@@ -169,14 +169,18 @@ Podríem fer:
 - 50 Bias bin2
 - 40 Darks
 - 30 Flats per a L + 30 Flats per a R + 30 Flats per a G + 30 Flats per a B + 30 Flats per a Ha
-- 30 DarkFlats per a L + 30 DarkFlats per a R + 30 DarkFlats per a G + 30 DarkFlats per a B + 30 DarkFlats per a Ha Remarcant de nou que cadascun dels cinc conjunts de Flats/DarkFlats seran d'una durada diferent, ¡¡segur!!
+- 30 DarkFlats per a L + 30 DarkFlats per a R + 30 DarkFlats per a G + 30 DarkFlats per a B + 30 DarkFlats per a Ha
+
+Remarcant de nou que cadascun dels cinc conjunts de Flats/DarkFlats seran d'una durada diferent, ¡¡segur!!
 
 Però no tot és tan demolidor des del punt de vista del treball per gestionar tant fitxer! Si estem treballant amb càmeres OSC (color) utilitzant per exemple un filtre CLS tindríem:
 
 - 50 Bias
 - 40 Darks
 - 30 Flats per a CLS
-- 30 DarkFlats per a CLS Que encara que sembli una diferència tremenda no ho és tant si tenim una mica d’organització; a més, cal tenir en compte que hi ha programaris molt utilitzats que es mouen com a peix a l'aigua amb el tractament de sessions multifiltre; fins i tot multisessió!!
+- 30 DarkFlats per a CLS
+
+Que encara que sembli una diferència tremenda no ho és tant si tenim una mica d’organització; a més, cal tenir en compte que hi ha programaris molt utilitzats que es mouen com a peix a l'aigua amb el tractament de sessions multifiltre; fins i tot multisessió!!
 
 Amb tots els arxius de correcció realitzats només queda aplicar-los als nostres arxius “Lights”, que són els que contenen la informació útil del nostre objecte, durant la fase de preprocessament per eliminar la major quantitat de soroll possible i abordar la fase de postprocessat.
 
@@ -195,7 +199,9 @@ Les operacions bàsiques que realitzen els programes d'apilat són bàsicament u
 
 - 1 fitxer MasterDark
 - 1 fitxer MasterFlat
-- 1 fitxer MasterLight per cada filtre utilitzat Amb això en ment, la fase de pre-processat serà una cosa semblant al següent:
+- 1 fitxer MasterLight per cada filtre utilitzat
+
+Amb això en ment, la fase de pre-processat serà una cosa semblant al següent:
 
 En primer lloc, els Bias són utilitzats per calibrar els fitxers Dark i ja no es fan servir per a res més. A partir dels Darks calibrats la següent operació és integrar-los i crear el MasterDark.
 

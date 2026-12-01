@@ -173,14 +173,18 @@ Podríamos hacer:
 - 50 Bias bin2
 - 40 Darks
 - 30 Flats para L + 30 Flats para R + 30 Flats para G + 30 Flats para B + 30 Flats para Ha
-- 30 DarkFlats para L + 30 DarkFlats para R + 30 DarkFlats para G + 30 DarkFlats para B + 30 DarkFlats para Ha Remarcando de nuevo que cada uno de los cinco conjuntos de Flats/DarkFlats serán de una duración diferente ¡¡seguro!!.
+- 30 DarkFlats para L + 30 DarkFlats para R + 30 DarkFlats para G + 30 DarkFlats para B + 30 DarkFlats para Ha
+
+Remarcando de nuevo que cada uno de los cinco conjuntos de Flats/DarkFlats serán de una duración diferente ¡¡seguro!!.
 
 Pero no todo es tan demoledor desde el punto de vista del trabajo para gestionar tanto fichero!. Si estamos trabajando con cámaras OSC (color) utilizando por ejemplo un filtro CLS tendríamos:
 
 - 50 Bias
 - 40 Darks
 - 30 Flats para CLS
-- 30 DarkFlats para CLS Que aunque parezca una diferencia tremenda no lo es tanto si tenemos un poco de organización; además hay que tener en cuenta que existen softwares muy utilizados que se mueven como pez en el agua con el tratamiento de sesiones multifiltro; incluso multisesión!.
+- 30 DarkFlats para CLS
+
+Que aunque parezca una diferencia tremenda no lo es tanto si tenemos un poco de organización; además hay que tener en cuenta que existen softwares muy utilizados que se mueven como pez en el agua con el tratamiento de sesiones multifiltro; incluso multisesión!.
 
 Con todos los archivos de corrección realizados solamente queda aplicarlos a nuestros archivos “Lights”, que son los que contienen la información útil de nuestro objeto, durante la fase de pre-procesado para eliminar la mayor cantidad de ruido posible y abordar la fase de post-procesado.
 
@@ -198,7 +202,8 @@ Como hemos comentado, los programas de apilado lo primero que hacen es “combin
 Las operaciones básicas que realizan los programas de apilado son básicamente una calibración y posterior integración de los archivos de corrección (decenas de ellos) para conseguir un único master de cada tipo:
 
 - 1 fichero MasterDark
-- 1 fichero MasterFlat - 1 fichero MasterLight por cada filtro utilizado
+- 1 fichero MasterFlat
+- 1 fichero MasterLight por cada filtro utilizado
 
 Con esto en mente, la fase de pre-procesado será algo parecido a lo siguiente:
 
