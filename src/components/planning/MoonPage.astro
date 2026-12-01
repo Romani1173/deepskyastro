@@ -20,7 +20,7 @@ const t = {
     preset: 'Lloc', custom: 'Personalitzat', locationHelp: 'La ubicació determina l’altura i l’azimut de la Lluna i l’horari de la nit astronòmica.', location: 'Lloc d’observació', latitude: 'Latitud', longitude: 'Longitud',
     period: 'Període', anchor: 'Data central de referència', previous: 'Setmana anterior', next: 'Setmana següent', calculate: 'Actualitza',
     overview: 'Cinc setmanes lunars', choose: 'Tria una setmana o una nit. L’altura de les barres indica el percentatge il·luminat.',
-    week: 'Setmana', detail: 'Trajectòria lunar', darkness: 'Nit astronòmica', sun: 'Sol', height: 'Altura', azimuth: 'Azimut', illumination: 'Il·luminació',
+    week: 'Setmana', detail: 'Trajectòria lunar', darkness: 'Nit astronòmica', moonFree: 'Temps sense Lluna', sun: 'Sol', height: 'Altura', azimuth: 'Azimut', illumination: 'Il·luminació',
     help: 'Fes clic o toca la gràfica per activar el seguiment del cursor. Repeteix-ho per fixar l’hora. Els trams fora de la nit astronòmica es mostren atenuats.',
   },
   es: {
@@ -28,7 +28,7 @@ const t = {
     preset: 'Lugar', custom: 'Personalizado', locationHelp: 'La ubicación determina la altura y el azimut de la Luna y el horario de la noche astronómica.', location: 'Lugar de observación', latitude: 'Latitud', longitude: 'Longitud',
     period: 'Período', anchor: 'Fecha central de referencia', previous: 'Semana anterior', next: 'Semana siguiente', calculate: 'Actualizar',
     overview: 'Cinco semanas lunares', choose: 'Elige una semana o una noche. La altura de las barras indica el porcentaje iluminado.',
-    week: 'Semana', detail: 'Trayectoria lunar', darkness: 'Noche astronómica', sun: 'Sol', height: 'Altura', azimuth: 'Azimut', illumination: 'Iluminación',
+    week: 'Semana', detail: 'Trayectoria lunar', darkness: 'Noche astronómica', moonFree: 'Tiempo sin Luna', sun: 'Sol', height: 'Altura', azimuth: 'Azimut', illumination: 'Iluminación',
     help: 'Haz clic o toca la gráfica para activar el seguimiento del cursor. Repite para fijar la hora. Los tramos fuera de la noche astronómica aparecen atenuados.',
   },
   en: {
@@ -36,7 +36,7 @@ const t = {
     preset: 'Location', custom: 'Custom', locationHelp: 'Your location determines the Moon’s altitude and azimuth and the timing of astronomical night.', location: 'Observing location', latitude: 'Latitude', longitude: 'Longitude',
     period: 'Period', anchor: 'Central reference date', previous: 'Previous week', next: 'Next week', calculate: 'Update',
     overview: 'Five lunar weeks', choose: 'Choose a week or a night. Bar height shows the illuminated percentage.',
-    week: 'Week', detail: 'Lunar path', darkness: 'Astronomical night', sun: 'Sun', height: 'Altitude', azimuth: 'Azimuth', illumination: 'Illumination',
+    week: 'Week', detail: 'Lunar path', darkness: 'Astronomical night', moonFree: 'Moon-free time', sun: 'Sun', height: 'Altitude', azimuth: 'Azimuth', illumination: 'Illumination',
     help: 'Click or tap the chart to start tracking. Click or tap again to pin the time. Sections outside astronomical night are dimmed.',
   },
 }[lang];
@@ -104,7 +104,7 @@ const data = JSON.stringify({ ...t, locale: localeFor(lang), phases: moonPhaseTe
           <strong class="planning-night-phase"><span data-planning-moon-phase-icon aria-hidden="true"></span><span data-phase></span><small data-illumination></small></strong>
         </div>
       </div>
-      <div class="planning-legend"><span class="planning-legend__moon">— {title}</span><span class="moon-reference">┄ 30°</span><span class="planning-legend__darkness">■ {t.darkness} – {t.sun} &lt; −18° · <strong class="moon-darkness-duration" data-darkness-duration aria-live="polite"></strong></span></div>
+      <div class="planning-legend"><span class="planning-legend__moon">— {title}</span><span class="moon-reference">┄ 30°</span><span class="planning-legend__darkness">■ {t.darkness} – {t.sun} &lt; −18° · <strong class="moon-darkness-duration" data-darkness-duration aria-live="polite"></strong></span><span>{t.moonFree} · <strong class="moon-darkness-duration" data-moon-free-duration aria-live="polite"></strong></span></div>
       <div class="planning-chart">
         <svg viewBox="0 0 1000 430" role="img" aria-label={t.detail} data-moon-chart></svg>
         <div class="planning-tooltip" data-moon-tooltip hidden></div>
@@ -178,6 +178,10 @@ const data = JSON.stringify({ ...t, locale: localeFor(lang), phases: moonPhaseTe
     return dark[Math.floor(dark.length / 2)] ?? night.samples[Math.floor(night.samples.length / 2)];
   };
   const weekLabel = (start: string) => `${dateFormat.formatRange(asDate(start), asDate(shift(start, 6)))} · UTC`;
+  const formatDuration = (minutes: number) => {
+    const rounded = Math.round(minutes);
+    return `${Math.floor(rounded / 60)} h ${rounded % 60} min`;
+  };
   function selectNight(date: string) {
     selectedDate = date;
     selectedWeek = monday(date);
@@ -186,8 +190,8 @@ const data = JSON.stringify({ ...t, locale: localeFor(lang), phases: moonPhaseTe
     });
     root.querySelector('[data-moon-week-label]')!.textContent = weekLabel(selectedWeek);
     const night = analyzeMoonNight({ nightDateUtc: date, location });
-    const duration = Math.round(night.intervals.astronomicalNight.reduce((total, interval) => total + interval.durationMinutes, 0));
-    root.querySelector('[data-darkness-duration]')!.textContent = `${Math.floor(duration / 60)} h ${duration % 60} min`;
+    root.querySelector('[data-darkness-duration]')!.textContent = formatDuration(night.astronomicalNightMinutes);
+    root.querySelector('[data-moon-free-duration]')!.textContent = formatDuration(night.moonFreeMinutes);
     const sample = lunarSample(night);
     const phase = moonPhaseIndex(sample.moonPhaseDeg);
     root.querySelector('[data-night-date]')!.textContent = `${date} · UTC`;

@@ -65,7 +65,14 @@ export function analyzeMoonNight({ nightDateUtc, location, sampleMinutes = SAMPL
   }
   const astronomicalNight = thresholdIntervals(samples, (sample) => sample.sunAltitudeDeg, TWILIGHT_DEG, 'below');
   const moonUp = thresholdIntervals(samples, (sample) => sample.moonAltitudeDeg, 0, 'above');
-  return { nightDateUtc, samples, intervals: { astronomicalNight, moonUp } };
+  const moonDown = thresholdIntervals(samples, (sample) => sample.moonAltitudeDeg, 0, 'below');
+  return {
+    nightDateUtc,
+    samples,
+    intervals: { astronomicalNight, moonUp },
+    astronomicalNightMinutes: totalMinutes(astronomicalNight),
+    moonFreeMinutes: totalMinutes(intersectIntervals(astronomicalNight, moonDown)),
+  };
 }
 
 const crossingTime = (left, right, selector, threshold) => {
