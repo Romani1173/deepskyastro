@@ -31,6 +31,25 @@
     "status": "photographed"
   },
   {
+    "id": "b3",
+    "catalogName": "Barnard 3",
+    "aliases": [
+      "B 3",
+      "[DB2002b] G159.83-18.56"
+    ],
+    "raDeg": 55,
+    "decDeg": 31.96666667,
+    "constellation": "Perseus",
+    "coordinateSource": "CDS Sesame / SIMBAD",
+    "coordinateEpoch": "J2000",
+    "status": "pending",
+    "angularSizeArcmin": {
+      "major": 20,
+      "minor": 20
+    },
+    "angularSizeSource": "VizieR VII/220A · Barnard (diámetro)"
+  },
+  {
     "id": "b150",
     "catalogName": "B150",
     "aliases": [
@@ -136,27 +155,6 @@
     "angularSizeSource": "SIMBAD"
   },
   {
-    "id": "ic1795",
-    "catalogName": "IC1795",
-    "aliases": [],
-    "commonNames": {
-      "ca": "Nebulosa del Cap de Peix",
-      "es": "Nebulosa Cabeza de Pez",
-      "en": "Fish Head Nebula"
-    },
-    "raDeg": 36.43125,
-    "decDeg": 62.10361111,
-    "constellation": "Cassiopeia",
-    "coordinateSource": "CDS Sesame / SIMBAD",
-    "coordinateEpoch": "J2000",
-    "status": "pending",
-    "angularSizeArcmin": {
-      "major": 3.1,
-      "minor": 3.1
-    },
-    "angularSizeSource": "SIMBAD"
-  },
-  {
     "id": "ic59",
     "catalogName": "IC59",
     "commonNames": {
@@ -172,7 +170,12 @@
     "constellation": "Cassiopeia",
     "coordinateSource": "CDS Sesame / SIMBAD",
     "coordinateEpoch": "J2000",
-    "status": "pending"
+    "status": "pending",
+    "angularSizeArcmin": {
+      "major": 10,
+      "minor": 5
+    },
+    "angularSizeSource": "VizieR VII/9 · Lynds (LBN)"
   },
   {
     "id": "ic63",
@@ -216,7 +219,12 @@
     "constellation": "Auriga",
     "coordinateSource": "CDS Sesame / SIMBAD",
     "coordinateEpoch": "J2000",
-    "status": "pending"
+    "status": "pending",
+    "angularSizeArcmin": {
+      "major": 40,
+      "minor": 30
+    },
+    "angularSizeSource": "VizieR VII/9 · Lynds (LBN)"
   },
   {
     "id": "ic410-ic417",
@@ -299,6 +307,27 @@
     "angularSizeSource": "SIMBAD"
   },
   {
+    "id": "ic1795",
+    "catalogName": "IC1795",
+    "aliases": [],
+    "commonNames": {
+      "ca": "Nebulosa del Cap de Peix",
+      "es": "Nebulosa Cabeza de Pez",
+      "en": "Fish Head Nebula"
+    },
+    "raDeg": 36.43125,
+    "decDeg": 62.10361111,
+    "constellation": "Cassiopeia",
+    "coordinateSource": "CDS Sesame / SIMBAD",
+    "coordinateEpoch": "J2000",
+    "status": "pending",
+    "angularSizeArcmin": {
+      "major": 3.1,
+      "minor": 3.1
+    },
+    "angularSizeSource": "SIMBAD"
+  },
+  {
     "id": "ic1805",
     "catalogName": "IC1805",
     "aliases": [],
@@ -329,6 +358,26 @@
       "minor": 24
     },
     "angularSizeSource": "SIMBAD"
+  },
+  {
+    "id": "ic2087",
+    "catalogName": "IC2087",
+    "aliases": [
+      "LBN 813",
+      "Ced 38",
+      "DG 43"
+    ],
+    "raDeg": 70.0162,
+    "decDeg": 25.7469,
+    "constellation": "Taurus",
+    "coordinateSource": "VizieR VII/9 · Lynds (LBN)",
+    "coordinateEpoch": "J2000",
+    "status": "pending",
+    "angularSizeArcmin": {
+      "major": 4,
+      "minor": 4
+    },
+    "angularSizeSource": "VizieR VII/9 · Lynds (LBN)"
   },
   {
     "id": "ic2118",
@@ -363,6 +412,30 @@
       "minor": 40
     },
     "angularSizeSource": "gallery"
+  },
+  {
+    "id": "ic5068",
+    "catalogName": "IC5068",
+    "aliases": [
+      "LBN 328",
+      "LBN 083.18-01.05"
+    ],
+    "commonNames": {
+      "ca": "Nebulosa Oblidada",
+      "es": "Nebulosa Olvidada",
+      "en": "Forsaken Nebula"
+    },
+    "raDeg": 312.624,
+    "decDeg": 42.47769444,
+    "constellation": "Cygnus",
+    "coordinateSource": "OpenNGC",
+    "coordinateEpoch": "J2000",
+    "status": "pending",
+    "angularSizeArcmin": {
+      "major": 40,
+      "minor": 30
+    },
+    "angularSizeSource": "VizieR VII/9 · Lynds (LBN)"
   },
   {
     "id": "ic5070",
@@ -412,7 +485,114 @@
     "constellation": "Cepheus",
     "coordinateSource": "CDS Sesame / SIMBAD",
     "coordinateEpoch": "J2000",
-    "status": "pending"
+    "status": "pending",
+    "angularSizeArcmin": {
+      "major": 60,
+      "minor": 50
+    },
+    "angularSizeSource": "VizieR VII/9 · Lynds (LBN)"
+  },
+  {
+    "id": "lbn564",
+    "catalogName": "LBN564",
+    "aliases": [
+      "LBN 114.48-13.45"
+    ],
+    "commonNames": {
+      "ca": "Porc Còsmic",
+      "es": "Cerdo Cósmico",
+      "en": "Cosmic Pig"
+    },
+    "raDeg": 0.3911,
+    "decDeg": 48.6116,
+    "constellation": "Andromeda",
+    "coordinateSource": "VizieR VII/9 · Lynds (LBN)",
+    "coordinateEpoch": "J2000",
+    "status": "pending",
+    "angularSizeArcmin": {
+      "major": 70,
+      "minor": 15
+    },
+    "angularSizeSource": "VizieR VII/9 · Lynds (LBN)"
+  },
+  {
+    "id": "lbn698",
+    "catalogName": "LBN698",
+    "aliases": [
+      "LBN 148.15+23.46"
+    ],
+    "raDeg": 99.2881,
+    "decDeg": 66.9582,
+    "constellation": "Camelopardalis",
+    "coordinateSource": "VizieR VII/9 · Lynds (LBN)",
+    "coordinateEpoch": "J2000",
+    "status": "pending",
+    "angularSizeArcmin": {
+      "major": 105,
+      "minor": 15
+    },
+    "angularSizeSource": "VizieR VII/9 · Lynds (LBN)"
+  },
+  {
+    "id": "lbn702",
+    "catalogName": "LBN702",
+    "aliases": [
+      "LBN 149.07+24.06"
+    ],
+    "raDeg": 101.2639,
+    "decDeg": 66.282,
+    "constellation": "Camelopardalis",
+    "coordinateSource": "VizieR VII/9 · Lynds (LBN)",
+    "coordinateEpoch": "J2000",
+    "status": "pending",
+    "angularSizeArcmin": {
+      "major": 70,
+      "minor": 50
+    },
+    "angularSizeSource": "VizieR VII/9 · Lynds (LBN)"
+  },
+  {
+    "id": "lbn749",
+    "catalogName": "LBN749",
+    "aliases": [
+      "LBN 159.59-18.51"
+    ],
+    "raDeg": 54.7825,
+    "decDeg": 32.162,
+    "constellation": "Perseus",
+    "coordinateSource": "VizieR VII/9 · Lynds (LBN)",
+    "coordinateEpoch": "J2000",
+    "status": "pending",
+    "angularSizeArcmin": {
+      "major": 150,
+      "minor": 60
+    },
+    "angularSizeSource": "VizieR VII/9 · Lynds (LBN)"
+  },
+  {
+    "id": "lbn788",
+    "catalogName": "LBN788",
+    "aliases": [
+      "LBN 171.88-15.66",
+      "Ced 33",
+      "DG 32"
+    ],
+    "commonNames": {
+      "ca": "Nebulosa de l’Escorpí Fosc",
+      "es": "Nebulosa del Escorpión Oscuro",
+      "en": "Dark Scorpion Nebula"
+    },
+    "raDeg": 66.7652,
+    "decDeg": 26.0948,
+    "constellation": "Taurus",
+    "coordinateSource": "VizieR VII/9 · Lynds (LBN)",
+    "coordinateEpoch": "J2000",
+    "status": "pending",
+    "angularSizeArcmin": {
+      "major": 5,
+      "minor": 2
+    },
+    "angularSizeSource": "VizieR VII/9 · Lynds (LBN)"
   },
   {
     "id": "ldn673",
@@ -430,7 +610,12 @@
     "constellation": "Aquila",
     "coordinateSource": "CDS Sesame / SIMBAD",
     "coordinateEpoch": "J2000",
-    "status": "pending"
+    "status": "pending",
+    "angularSizeArcmin": {
+      "major": 30.2,
+      "minor": 30.2
+    },
+    "angularSizeSource": "VizieR VII/7A · Lynds (LDN), diámetro equivalente al área"
   },
   {
     "id": "ldn768",
@@ -448,7 +633,12 @@
     "constellation": "Vulpecula",
     "coordinateSource": "CDS Sesame / SIMBAD",
     "coordinateEpoch": "J2000",
-    "status": "pending"
+    "status": "pending",
+    "angularSizeArcmin": {
+      "major": 22.6,
+      "minor": 22.6
+    },
+    "angularSizeSource": "VizieR VII/7A · Lynds (LDN), diámetro equivalente al área"
   },
   {
     "id": "ldn914",
@@ -488,6 +678,27 @@
       "minor": 4.2
     },
     "angularSizeSource": "SIMBAD"
+  },
+  {
+    "id": "ldn1355",
+    "catalogName": "LDN1355",
+    "aliases": [],
+    "commonNames": {
+      "ca": "Nebulosa de la Mà Amiga",
+      "es": "Nebulosa de la Mano Amiga",
+      "en": "Helping Hand Nebula"
+    },
+    "raDeg": 43.175,
+    "decDeg": 69.03333333,
+    "constellation": "Cassiopeia",
+    "coordinateSource": "CDS Sesame / SIMBAD",
+    "coordinateEpoch": "J2000",
+    "status": "pending",
+    "angularSizeArcmin": {
+      "major": 5.7,
+      "minor": 5.7
+    },
+    "angularSizeSource": "VizieR VII/7A · Lynds (LDN), diámetro equivalente al área"
   },
   {
     "id": "ldn1400",
@@ -1015,7 +1226,12 @@
     "constellation": "Orion",
     "coordinateSource": "CDS Sesame / SIMBAD",
     "coordinateEpoch": "J2000",
-    "status": "pending"
+    "status": "pending",
+    "angularSizeArcmin": {
+      "major": 8,
+      "minor": 6
+    },
+    "angularSizeSource": "VizieR VII/231 · Cederblad (Ced 55u)"
   },
   {
     "id": "m81",
@@ -1158,27 +1374,6 @@
     "angularSizeSource": "SIMBAD"
   },
   {
-    "id": "ngc1491",
-    "catalogName": "NGC1491",
-    "aliases": [],
-    "commonNames": {
-      "ca": "Nebulosa de la Petjada Fòssil",
-      "es": "Nebulosa de la Huella Fósil",
-      "en": "Fossil Footprint Nebula"
-    },
-    "raDeg": 60.81625,
-    "decDeg": 51.315,
-    "constellation": "Perseus",
-    "coordinateSource": "CDS Sesame / SIMBAD",
-    "coordinateEpoch": "J2000",
-    "status": "pending",
-    "angularSizeArcmin": {
-      "major": 4.8,
-      "minor": 4.8
-    },
-    "angularSizeSource": "SIMBAD"
-  },
-  {
     "id": "ngc225",
     "catalogName": "NGC225",
     "commonNames": {
@@ -1229,6 +1424,27 @@
     "angularSizeArcmin": {
       "major": 16.3,
       "minor": 16.3
+    },
+    "angularSizeSource": "SIMBAD"
+  },
+  {
+    "id": "ngc1491",
+    "catalogName": "NGC1491",
+    "aliases": [],
+    "commonNames": {
+      "ca": "Nebulosa de la Petjada Fòssil",
+      "es": "Nebulosa de la Huella Fósil",
+      "en": "Fossil Footprint Nebula"
+    },
+    "raDeg": 60.81625,
+    "decDeg": 51.315,
+    "constellation": "Perseus",
+    "coordinateSource": "CDS Sesame / SIMBAD",
+    "coordinateEpoch": "J2000",
+    "status": "pending",
+    "angularSizeArcmin": {
+      "major": 4.8,
+      "minor": 4.8
     },
     "angularSizeSource": "SIMBAD"
   },
@@ -1374,7 +1590,12 @@
     "constellation": "Sagittarius",
     "coordinateSource": "CDS Sesame / SIMBAD",
     "coordinateEpoch": "J2000",
-    "status": "pending"
+    "status": "pending",
+    "angularSizeArcmin": {
+      "major": 15,
+      "minor": 10
+    },
+    "angularSizeSource": "VizieR VII/9 · Lynds (LBN)"
   },
   {
     "id": "ngc6820",
@@ -1391,7 +1612,12 @@
     "constellation": "Vulpecula",
     "coordinateSource": "CDS Sesame / SIMBAD",
     "coordinateEpoch": "J2000",
-    "status": "pending"
+    "status": "pending",
+    "angularSizeArcmin": {
+      "major": 0.5,
+      "minor": 0.5
+    },
+    "angularSizeSource": "OpenNGC"
   },
   {
     "id": "ngc6883",
@@ -1645,7 +1871,12 @@
     "constellation": "Vulpecula",
     "coordinateSource": "CDS Sesame / SIMBAD",
     "coordinateEpoch": "J2000",
-    "status": "pending"
+    "status": "pending",
+    "angularSizeArcmin": {
+      "major": 40,
+      "minor": 30
+    },
+    "angularSizeSource": "VizieR VII/9 · Lynds (LBN)"
   },
   {
     "id": "sh2-91",
@@ -1763,7 +1994,12 @@
     "constellation": "Cepheus",
     "coordinateSource": "CDS Sesame / SIMBAD",
     "coordinateEpoch": "J2000",
-    "status": "pending"
+    "status": "pending",
+    "angularSizeArcmin": {
+      "major": 80,
+      "minor": 70
+    },
+    "angularSizeSource": "VizieR VII/9 · Lynds (LBN)"
   },
   {
     "id": "sh2-155",
@@ -1802,6 +2038,31 @@
     "angularSizeSource": "SIMBAD"
   },
   {
+    "id": "sh2-171",
+    "catalogName": "Sh2-171",
+    "aliases": [
+      "NGC 7822",
+      "LBN 589",
+      "LBN 118.59+06.13"
+    ],
+    "commonNames": {
+      "ca": "Nebulosa del Signe d’Interrogació",
+      "es": "Nebulosa del Signo de Interrogación",
+      "en": "Question Mark Nebula"
+    },
+    "raDeg": 1.167793,
+    "decDeg": 67.156633,
+    "constellation": "Cepheus",
+    "coordinateSource": "VizieR VII/20 · Sharpless",
+    "coordinateEpoch": "J2000",
+    "status": "pending",
+    "angularSizeArcmin": {
+      "major": 180,
+      "minor": 180
+    },
+    "angularSizeSource": "VizieR VII/20 · Sharpless (diámetro máximo)"
+  },
+  {
     "id": "sh2-173",
     "catalogName": "Sh2-173",
     "aliases": [
@@ -1818,6 +2079,25 @@
       "minor": 20
     },
     "angularSizeSource": "gallery"
+  },
+  {
+    "id": "sh2-203",
+    "catalogName": "Sh2-203",
+    "aliases": [
+      "LBN 685",
+      "LBN 143.37-02.20"
+    ],
+    "raDeg": 50.504221,
+    "decDeg": 54.877714,
+    "constellation": "Perseus",
+    "coordinateSource": "VizieR VII/20 · Sharpless",
+    "coordinateEpoch": "J2000",
+    "status": "pending",
+    "angularSizeArcmin": {
+      "major": 45,
+      "minor": 45
+    },
+    "angularSizeSource": "VizieR VII/20 · Sharpless (diámetro máximo)"
   },
   {
     "id": "sh2-261",
@@ -1853,7 +2133,12 @@
     "constellation": "Canis Major",
     "coordinateSource": "CDS Sesame / SIMBAD",
     "coordinateEpoch": "J2000",
-    "status": "pending"
+    "status": "pending",
+    "angularSizeArcmin": {
+      "major": 35,
+      "minor": 35
+    },
+    "angularSizeSource": "VizieR VII/20 · Sharpless (diámetro máximo)"
   },
   {
     "id": "vdb152",
@@ -1884,7 +2169,12 @@
     "constellation": "Andromeda",
     "coordinateSource": "CDS Sesame / SIMBAD",
     "coordinateEpoch": "J2000",
-    "status": "pending"
+    "status": "pending",
+    "angularSizeArcmin": {
+      "major": 3.4,
+      "minor": 3.4
+    },
+    "angularSizeSource": "VizieR VII/21 · Van den Bergh (diámetro en banda azul, aprox.)"
   },
   {
     "id": "wr134",
