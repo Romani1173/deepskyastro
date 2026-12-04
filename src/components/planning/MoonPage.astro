@@ -1,4 +1,5 @@
 ---
+import ResultExports from '../ResultExports.astro';
 import type { Lang } from '../../i18n';
 import { languageLinks, moonGuideHref, moonTitles, sessionPreparationHref, localeFor } from '../../i18n';
 import Layout from '../../layouts/Layout.astro';
@@ -110,6 +111,7 @@ const data = JSON.stringify({ ...t, locale: localeFor(lang), phases: moonPhaseTe
         <div class="planning-tooltip" data-moon-tooltip hidden></div>
       </div>
       <p class="planning-chart-help">{t.help}</p>
+      <ResultExports {lang} />
     </section>
     <ToolFeedbackDemo lang={lang} tool="moon" allowNegativeBack />
   </main>
@@ -117,6 +119,7 @@ const data = JSON.stringify({ ...t, locale: localeFor(lang), phases: moonPhaseTe
 
 <script type="application/json" id="moon-data" set:html={data}></script>
 <script>
+  import { bindResultExports } from '../../lib/result-exports';
   import { analyzeMoonNight, OBJECT_LIMIT_DEG } from '../../lib/planning/engine.mjs';
   import { locationPresets } from '../../lib/planning/location-presets';
   import { loadPlanningSession } from '../../lib/planning/session.mjs';
@@ -125,6 +128,8 @@ const data = JSON.stringify({ ...t, locale: localeFor(lang), phases: moonPhaseTe
 
   const t = JSON.parse(document.querySelector('#moon-data')!.textContent!);
   const root = document.querySelector<HTMLElement>('[data-moon-root]')!;
+  bindResultExports(root, 'moon', () => moonReport);
+  let moonReport: string[] = [];
   const form = root.querySelector('form')!;
   const input = (name: string) => form.elements.namedItem(name) as HTMLInputElement;
   const weeks = root.querySelector<HTMLElement>('[data-moon-weeks]')!;
@@ -198,6 +203,14 @@ const data = JSON.stringify({ ...t, locale: localeFor(lang), phases: moonPhaseTe
     root.querySelector('[data-planning-moon-phase-icon]')!.textContent = moonPhaseIcons[phase];
     root.querySelector('[data-phase]')!.textContent = t.phases[phase];
     root.querySelector('[data-illumination]')!.textContent = percent.format(sample.moonIlluminationFraction);
+    const moonTitle = root.querySelector('h1')?.textContent?.trim() || t.detail;
+    moonReport = [
+      moonTitle, `${date} · UTC`, weekLabel(selectedWeek),
+      `${degrees.format(location.latitudeDeg)}°, ${degrees.format(location.longitudeDeg)}°`, '',
+      `${t.phases[phase]} · ${t.illumination}: ${percent.format(sample.moonIlluminationFraction)}`,
+      `${t.darkness}: ${formatDuration(night.astronomicalNightMinutes)}`,
+      `${t.moonFree}: ${formatDuration(night.moonFreeMinutes)}`,
+    ];
     renderNightChart(chart, tooltip, night, {
       threshold: OBJECT_LIMIT_DEG,
       pinCursor: true,
@@ -263,7 +276,7 @@ const data = JSON.stringify({ ...t, locale: localeFor(lang), phases: moonPhaseTe
 </script>
 
 <style is:global>
-  .planning[data-moon-root] { --planning-gold: var(--color-moon); --color-accent: var(--color-moon); }
+  .planning[data-moon-root] { --planning-gold: var(--color-moon); --color-accent: var(--color-moon); --export-accent: var(--color-moon); }
   [data-moon-root] .planning-night {
     border-color: rgb(var(--color-moon-rgb) / .42);
     background: radial-gradient(ellipse at top right, rgb(var(--color-moon-rgb) / .10), transparent 45%), #101622;

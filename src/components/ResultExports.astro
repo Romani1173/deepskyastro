@@ -1,0 +1,26 @@
+---
+const { lang } = Astro.props;
+const label = lang === 'ca' ? 'Descarrega' : lang === 'es' ? 'Descargar' : 'Download';
+---
+<div class="result-exports">
+  {['TXT', 'PDF'].map((format) => (
+    <button class="report-action" type="button" data-export-format={format}>
+      <span class="report-action__icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z M14 3v5h4 M9 12h6 M9 16h6"/></svg>
+      </span>
+      {label} {format}
+    </button>
+  ))}
+</div>
+<style>
+  .result-exports { display:flex; flex-wrap:wrap; gap:.55rem; margin-top:1rem; }
+  .result-exports .report-action {
+    color:var(--export-accent);
+    border:1px solid color-mix(in srgb,var(--export-accent) 60%,transparent);
+    background:color-mix(in srgb,var(--export-accent) 15%,transparent);
+    cursor:pointer;
+  }
+  .result-exports .report-action:is(:hover,:focus-visible) {
+    background:color-mix(in srgb,var(--export-accent) 26%,transparent);
+  }
+</style>
