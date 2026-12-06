@@ -31,25 +31,6 @@
     "status": "photographed"
   },
   {
-    "id": "b3",
-    "catalogName": "Barnard 3",
-    "aliases": [
-      "B 3",
-      "[DB2002b] G159.83-18.56"
-    ],
-    "raDeg": 55,
-    "decDeg": 31.96666667,
-    "constellation": "Perseus",
-    "coordinateSource": "CDS Sesame / SIMBAD",
-    "coordinateEpoch": "J2000",
-    "status": "pending",
-    "angularSizeArcmin": {
-      "major": 20,
-      "minor": 20
-    },
-    "angularSizeSource": "VizieR VII/220A · Barnard (diámetro)"
-  },
-  {
     "id": "b150",
     "catalogName": "B150",
     "aliases": [
@@ -155,29 +136,6 @@
     "angularSizeSource": "SIMBAD"
   },
   {
-    "id": "ic59",
-    "catalogName": "IC59",
-    "commonNames": {
-      "ca": "Nebulosa de Gamma Cassiopeiae",
-      "es": "Nebulosa de Gamma Cassiopeiae",
-      "en": "Gamma Cassiopeiae Nebula"
-    },
-    "aliases": [
-      "IC   59"
-    ],
-    "raDeg": 14.42666667,
-    "decDeg": 61.08327778,
-    "constellation": "Cassiopeia",
-    "coordinateSource": "CDS Sesame / SIMBAD",
-    "coordinateEpoch": "J2000",
-    "status": "pending",
-    "angularSizeArcmin": {
-      "major": 10,
-      "minor": 5
-    },
-    "angularSizeSource": "VizieR VII/9 · Lynds (LBN)"
-  },
-  {
     "id": "ic63",
     "catalogName": "IC63",
     "aliases": [
@@ -207,24 +165,6 @@
     "coordinateSource": "CDS Sesame / SIMBAD",
     "coordinateEpoch": "J2000",
     "status": "photographed"
-  },
-  {
-    "id": "ic410",
-    "catalogName": "IC410",
-    "aliases": [
-      "IC  410"
-    ],
-    "raDeg": 80.5,
-    "decDeg": 33.48333333,
-    "constellation": "Auriga",
-    "coordinateSource": "CDS Sesame / SIMBAD",
-    "coordinateEpoch": "J2000",
-    "status": "pending",
-    "angularSizeArcmin": {
-      "major": 40,
-      "minor": 30
-    },
-    "angularSizeSource": "VizieR VII/9 · Lynds (LBN)"
   },
   {
     "id": "ic410-ic417",
