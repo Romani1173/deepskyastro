@@ -167,6 +167,22 @@
     "status": "photographed"
   },
   {
+    "id": "ic410",
+    "catalogName": "IC410",
+    "aliases": ["IC  410"],
+    "raDeg": 80.5,
+    "decDeg": 33.48333333,
+    "constellation": "Auriga",
+    "coordinateSource": "CDS Sesame / SIMBAD",
+    "coordinateEpoch": "J2000",
+    "status": "photographed",
+    "angularSizeArcmin": {
+      "major": 40,
+      "minor": 30
+    },
+    "angularSizeSource": "VizieR VII/9 · Lynds (LBN)"
+  },
+  {
     "id": "ic410-ic417",
     "catalogName": "IC410-IC417",
     "aliases": [
