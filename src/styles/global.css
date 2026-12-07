@@ -11,12 +11,16 @@
 	--font-technical: var(--font-space-mono, 'Space Mono', ui-monospace, monospace);
 }
 
-/* Shared tool typography: Visibility is the approved reference.
-   Inter keeps digits clear, including a plain zero, across controls and results. */
+/* Inter keeps small digits legible in tools, gallery cards and photo details. */
 :is(.visibility-planner, .equipment-analyser, .planning, .my-night, .capture-tool) {
 	--font-technical: var(--font-sans);
 	--font-mono: var(--font-sans);
 	font-synthesis: none;
+}
+
+:is(.gallery-theme, .photo-detail) {
+	--font-technical: var(--font-sans);
+	--font-mono: var(--font-sans);
 }
 
 * { box-sizing: border-box; }
