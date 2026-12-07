@@ -26,6 +26,7 @@ const guideText = {
   es:{label:'Guía del Secuenciador de captura',tooltip:'Manual completo de los dos modos de cálculo'},
   en:{label:'Capture Sequencer guide',tooltip:'Complete guide to both calculation modes'},
 }[lang];
+const optional = { ca: 'opcional', es: 'opcional', en: 'optional' }[lang];
 ---
 <Layout title={t.title} description={t.intro} lang={lang} languageLinks={languageLinks.captureSequencer(base)} focused>
   <article class="capture-tool" data-capture-tool data-lang={lang} data-copy={JSON.stringify(t)} data-mode-copy={JSON.stringify(modeText)}>
@@ -37,7 +38,7 @@ const guideText = {
         <fieldset><legend>01 · {t.operations}</legend><div class="field-grid field-grid--three">
           <label>{t.ditherEvery}<span><input name="ditherEvery" type="number" min="0" step="1" value="4" /><b>{t.lights}</b></span></label>
           <label>{t.ditherTime}<span><input name="ditherTime" type="number" min="0" step="1" value="6" /><b>{t.seconds}</b></span></label>
-          <label>{t.lightTime}<span><input name="lightTime" type="number" min="0" step="1" value="6" /><b>{t.seconds}</b></span></label>
+          <label>{t.lightTime}<span><input name="lightTime" type="number" min="0" step="1" value="3" /><b>{t.seconds}</b></span></label>
           <label>{t.afEvery}<span><input name="afEvery" type="number" min="1" step="1" value="60" /><b>min</b></span></label>
           <label>{t.afTime}<span><input name="afTime" type="number" min="0" step="1" value="235" /><b>{t.seconds}</b></span></label>
           <label>{t.filterTime}<span><input name="filterTime" type="number" min="0" step="1" value="5" /><b>{t.seconds}</b></span></label>
@@ -45,15 +46,21 @@ const guideText = {
         <fieldset><legend>02 · {t.session}</legend><div class="field-grid field-grid--four">
           <label data-available-only>{t.hours}<span><input name="hours" type="number" min="0" max="24" step="1" value="6" /></span></label>
           <label data-available-only>{t.minutes}<span><input name="minutes" type="number" min="0" max="59" step="1" value="0" /></span></label>
-          <label data-nina-only hidden>{modeText.start}<span><input name="startTime" type="time" value="21:00" /></span></label>
           <label>{t.exposure}<span><input name="exposure" type="number" min="10" step="10" value="300" /><b>{t.seconds}</b></span></label>
           <label>{t.iterations}<span><input name="iterations" type="number" min="1" max="50" step="1" value="3" /></span></label>
           <label class="meridian-option" data-nina-only hidden><span><input name="meridian" type="checkbox" />{modeText.meridian}</span><small>{modeText.meridianHelp}</small></label>
+          <div class="capture-schedule">
+            <label for="capture-start">{modeText.start} ({optional})<span><input id="capture-start" name="startTime" type="time" /></span></label>
+            <div class="capture-end">
+              <label id="capture-end-label" for="capture-end">{modeText.end}</label>
+              <output id="capture-end" for="capture-start" aria-labelledby="capture-end-label">—</output>
+            </div>
+          </div>
         </div></fieldset>
         <fieldset><legend>03 · {t.filters}</legend><h3 class="filter-heading">{t.available}</h3><div class="filter-choices" data-filter-choices>{filters.map((filter)=><label class="filter-choice" data-tone={filter.tone}><input type="checkbox" value={filter.id} data-filter-toggle checked={selected.has(filter.id)} /><span aria-hidden="true">✓</span><strong>{filter.label}</strong></label>)}</div><h3 class="filter-heading filter-heading--selected">{t.selected}</h3><div class="filter-list" data-filters>{filters.map((filter)=><div class="filter-row" data-filter-row data-filter-id={filter.id} data-tone={filter.tone} hidden={!selected.has(filter.id)}><strong>{filter.label}</strong><label data-percentage-control><span>{t.percentage}</span><span><input type="number" min="1" max="100" step="1" value={selected.get(filter.id) ?? 1} /><b>%</b></span></label><label data-lights-control hidden><span>{modeText.lightsPerIteration}</span><span><input type="number" min="1" step="1" value="5" /><b>{t.lights}</b></span></label></div>)}</div><p class="percentage-total" data-percentage-total-box><span>Total</span><strong data-percentage-total>100 %</strong></p></fieldset>
       </form>
       <aside class="capture-result" aria-live="polite"><header><span>04</span><h2>{t.result}</h2></header><p data-status></p><div data-result hidden>
-        <div class="result-metrics"><section><span>{t.totalLights}</span><strong data-total-lights></strong></section><section><span>{t.integration}</span><strong data-integration></strong></section><section><span>{t.duration}</span><strong data-duration></strong></section><section><span data-final-label>{t.remaining}</span><strong data-remaining></strong></section></div>
+        <div class="result-metrics"><section><span>{t.totalLights}</span><strong data-total-lights></strong></section><section><span>{t.integration}</span><strong data-integration></strong></section><section><span>{t.duration}</span><strong data-duration></strong></section><section data-available-only><span>{t.remaining}</span><strong data-remaining></strong></section></div>
         <section class="sequence-card"><h3>{t.breakdown}</h3><h4>{t.perIteration}</h4><div data-allocation></div><h4 data-total-iterations></h4><div data-allocation-total></div><p data-sequence-note>{t.approx}</p></section>
         <section class="overhead-card"><h3>{t.overhead}</h3><dl><div><dt>{t.autofocus}</dt><dd data-autofocus></dd></div><div><dt>{t.dithers}</dt><dd data-dithers></dd></div><div><dt>{t.readout}</dt><dd data-readout></dd></div><div><dt>{t.changes}</dt><dd data-changes></dd></div><div data-meridian-result hidden><dt>{modeText.meridian}</dt><dd>1× → 6 min 0 s</dd></div></dl></section>
         <ResultExports {lang} />
@@ -77,7 +84,8 @@ const guideText = {
       const modeLabel = root.querySelector('[data-mode][aria-pressed="true"]');
       return [
         t.title, modeLabel ? read(modeLabel) : '', '',
-        ...rows('.result-metrics section'), '',
+        ...rows('.result-metrics section:not([hidden])'),
+        ...(mode === 'nina' && startTime.value ? [`${modeCopy.end} ${finishTime.value}`] : []), '',
         t.breakdown, t.perIteration, ...rows('[data-allocation] > div'), '',
         read(resultPanel.querySelector('[data-total-iterations]')!),
         ...rows('[data-allocation-total] > div'), '',
@@ -99,6 +107,17 @@ const guideText = {
     const operationDuration=(seconds:number)=>{const s=Math.max(0,Math.round(seconds)),h=Math.floor(s/3600),m=Math.floor(s%3600/60),r=s%60;return [h&&`${h} h`,(m||h)&&`${m} min`,`${r} s`].filter(Boolean).join(' ')};
     const filterLabel=(id:string)=>root.querySelector<HTMLInputElement>(`[data-filter-toggle][value="${id}"]`)?.closest('label')?.querySelector('strong')?.textContent||id;
     const visibleFilterRows=()=>[...list.querySelectorAll<HTMLElement>('[data-filter-row]:not([hidden])')];
+    const startTime = form.querySelector<HTMLInputElement>('#capture-start')!;
+    const finishTime = form.querySelector<HTMLOutputElement>('#capture-end')!;
+    const endTime = (start: string, elapsedSeconds: number) => {
+      const [hours, minutes] = start.split(':').map(Number);
+      const total = hours * 3600 + minutes * 60 + Math.round(elapsedSeconds);
+      const day = Math.floor(total / 86400);
+      const withinDay = total % 86400;
+      const clock = [Math.floor(withinDay / 3600), Math.floor(withinDay % 3600 / 60), withinDay % 60]
+        .map(part => String(part).padStart(2, '0')).join(':');
+      return day ? `${clock} · ${modeCopy.nextDay}` : clock;
+    };
     const percentageInput=(row:HTMLElement)=>row.querySelector<HTMLInputElement>('input[type=number]')!;
     let percentageLimitTimer=0;
     const showPercentageLimit=()=>{const box=root.querySelector<HTMLElement>('[data-percentage-total-box]');if(!box)return;box.classList.add('is-limit');window.clearTimeout(percentageLimitTimer);percentageLimitTimer=window.setTimeout(()=>box.classList.remove('is-limit'),2200)};
@@ -118,12 +137,16 @@ const guideText = {
         result=simulation?{valid:true,iterations:num('iterations'),allocation,...simulation,elapsedSeconds:simulation.elapsedSeconds+meridian,remainingSeconds:0,meridianSeconds:meridian}:{valid:false,reason:'incomplete'};
       }
       const panel=root.querySelector<HTMLElement>('[data-result]')!,status=root.querySelector<HTMLElement>('[data-status]')!;
+      finishTime.value = result.valid && startTime.value
+        ? endTime(startTime.value, result.elapsedSeconds)
+        : '—';
       panel.hidden=!result.valid;status.hidden=Boolean(result.valid);
       if(!result.valid){status.textContent=result.reason==='too-short'?t.short:t.incomplete;return}
       const set=(sel:string,value:string)=>{root.querySelector<HTMLElement>(sel)!.textContent=value};
       set('[data-total-lights]',String(result.lights));set('[data-integration]',duration(result.integrationSeconds));set('[data-duration]',duration(result.elapsedSeconds));
-      const finalLabel=root.querySelector<HTMLElement>('[data-final-label]')!;
-      if(mode==='available'){finalLabel.textContent=t.remaining;set('[data-remaining]',duration(result.remainingSeconds))}else{const start=(form.elements.namedItem('startTime') as HTMLInputElement).value||'00:00',[h,m]=start.split(':').map(Number),total=h*3600+m*60+Math.round(result.elapsedSeconds),day=Math.floor(total/86400),withinDay=total%86400,clock=`${String(Math.floor(withinDay/3600)).padStart(2,'0')}:${String(Math.floor(withinDay%3600/60)).padStart(2,'0')}:${String(withinDay%60).padStart(2,'0')}`;finalLabel.textContent=modeCopy.end;set('[data-remaining]',`${clock}${day?` · ${modeCopy.nextDay}`:''}`)}
+      if (mode === 'available') {
+        set('[data-remaining]', duration(result.remainingSeconds));
+      }
       set('[data-autofocus]',`${result.autofocusCount}× → ${operationDuration(result.autofocusSeconds)}`);
       set('[data-dithers]',`${result.ditherCount}× → ${operationDuration(result.ditherSeconds)}`);
       set('[data-readout]',`${result.lightOverheadCount}× → ${operationDuration(result.lightOverheadSeconds)}`);
@@ -135,6 +158,11 @@ const guideText = {
     };
     const setMode=(next:string)=>{mode=next;root.querySelectorAll<HTMLButtonElement>('[data-mode]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.mode===mode)));root.querySelectorAll<HTMLElement>('[data-available-only]').forEach(item=>item.hidden=mode!=='available');root.querySelectorAll<HTMLElement>('[data-nina-only]').forEach(item=>item.hidden=mode!=='nina');root.querySelectorAll<HTMLElement>('[data-percentage-control]').forEach(item=>item.hidden=mode!=='available');root.querySelectorAll<HTMLElement>('[data-lights-control]').forEach(item=>item.hidden=mode!=='nina');root.querySelector<HTMLElement>('[data-percentage-total-box]')!.hidden=mode!=='available';root.querySelector<HTMLElement>('[data-sequence-note]')!.textContent=mode==='nina'?modeCopy.exact:t.approx;root.querySelector<HTMLElement>('[data-mode-intro]')!.textContent=mode==='nina'?modeCopy.ninaIntro:t.intro;render();saveSequence()};
     if(savedSequence?.fields)for(const [name,value] of Object.entries(savedSequence.fields)){if(operationNames.includes(name))continue;const input=form.elements.namedItem(name) as HTMLInputElement|null;if(input){if(input.type==='checkbox')input.checked=Boolean(value);else input.value=String(value)}}
+    // Older versions saved a separate start time for available-time mode.
+    const previousAvailableStart = savedSequence?.fields?.availableStartTime;
+    if (typeof previousAvailableStart === 'string' && savedSequence.mode !== 'nina') {
+      startTime.value = previousAvailableStart;
+    }
     if(savedSequence?.filters)for(const [id,state] of Object.entries<any>(savedSequence.filters)){const row=list.querySelector<HTMLElement>(`[data-filter-row][data-filter-id="${id}"]`),toggle=root.querySelector<HTMLInputElement>(`[data-filter-toggle][value="${id}"]`);if(!row||!toggle)continue;toggle.checked=Boolean(state.selected);row.hidden=!toggle.checked;const percentage=row.querySelector<HTMLInputElement>('[data-percentage-control] input'),lights=row.querySelector<HTMLInputElement>('[data-lights-control] input');if(percentage&&state.percentage)percentage.value=state.percentage;if(lights&&state.lights)lights.value=state.lights}
     root.querySelectorAll<HTMLButtonElement>('[data-mode]').forEach(button=>button.addEventListener('click',()=>setMode(button.dataset.mode||'available')));
     root.querySelectorAll<HTMLInputElement>('[data-filter-toggle]').forEach((toggle)=>toggle.addEventListener('change',()=>{const row=list.querySelector<HTMLElement>(`[data-filter-row][data-filter-id="${toggle.value}"]`);if(!row)return;if(toggle.checked){percentageInput(row).value='5';const currentTotal=visibleFilterRows().reduce((sum,item)=>sum+(Number(percentageInput(item).value)||0),0);if(currentTotal+5>100){const donor=visibleFilterRows().filter(item=>item!==row&&Number(percentageInput(item).value)>5).sort((a,b)=>Number(percentageInput(b).value)-Number(percentageInput(a).value))[0];if(donor)percentageInput(donor).value=String(Number(percentageInput(donor).value)-5)}row.hidden=false}else row.hidden=true;refreshPercentageTotal();render();saveSequence()}));list.querySelectorAll<HTMLInputElement>('[data-percentage-control] input').forEach((input)=>{input.addEventListener('input',()=>constrainPercentage(input));input.addEventListener('change',()=>finishPercentageEdit(input));input.addEventListener('blur',()=>finishPercentageEdit(input))});for(const name of operationNames){const field=form.elements.namedItem(name) as HTMLInputElement|null;field?.addEventListener('input',saveOperations);field?.addEventListener('change',saveOperations)}form.addEventListener('input',()=>{render();saveSequence()});form.addEventListener('change',()=>{render();saveSequence()});refreshPercentageTotal();setMode(savedSequence?.mode==='nina'?'nina':'available');
@@ -154,6 +182,9 @@ const guideText = {
 .capture-tool{font-synthesis:none}
 .capture-form label{font-size:.85rem;line-height:1.45}
 .capture-form input{min-height:2.65rem;font:400 1rem/1.45 var(--font-technical);font-variant-numeric:tabular-nums}
+.capture-schedule{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,3fr);gap:.75rem}
+.capture-end{display:grid;grid-template-rows:auto 1fr;gap:.35rem;min-width:0}
+.capture-end output{display:flex;align-items:center;align-self:end;min-height:2.65rem;padding:.62rem .68rem;border:1px solid rgba(var(--capture-rgb),.32);border-radius:.45rem;background:rgba(var(--capture-rgb),.055);color:#edf4ff;font:400 1rem/1.45 var(--font-technical);font-variant-numeric:tabular-nums}
 .capture-form label b{font:400 .8rem/1.45 var(--font-technical)}
 /* Capture controls share the section blue; filter identities keep their colours. */
 .capture-form fieldset{border-color:rgba(var(--capture-rgb),.3)}
@@ -179,5 +210,6 @@ const guideText = {
 .percentage-total strong{font:400 .95rem/1.45 var(--font-technical);font-variant-numeric:tabular-nums}
 .form-note,.sequence-card p,.meridian-option small{font-size:.8rem;line-height:1.55}
 @media(max-width:560px){.field-grid--three,.field-grid--four{grid-template-columns:repeat(2,minmax(0,1fr))}.overhead-card dl div{flex-wrap:wrap;gap:.15rem .6rem}}
-@media(max-width:380px){.field-grid--three,.field-grid--four{grid-template-columns:1fr}}
+@media(max-width:560px){.capture-schedule{grid-template-columns:minmax(0,2fr) minmax(0,3fr)}}
+@media(max-width:380px){.field-grid--three,.field-grid--four,.capture-schedule{grid-template-columns:1fr}}
 </style>
