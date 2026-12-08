@@ -1,4 +1,4 @@
-import { Body, DefineStar, Equator, Horizon, Illumination, MoonPhase, Observer } from 'astronomy-engine';
+import { Body, DefineStar, Equator, Horizon, Illumination, MoonPhase, Observer, SearchHourAngle } from 'astronomy-engine';
 
 export const DEFAULT_LOCATION = Object.freeze({ name: 'L’Ampolla', latitudeDeg: 40.80194, longitudeDeg: 0.69361, elevationM: 0 });
 export const SAMPLE_MINUTES = 5;
@@ -120,6 +120,18 @@ export function intersectIntervals(left, right) {
 
 const totalMinutes = (intervals) => intervals.reduce((sum, interval) => sum + interval.durationMinutes, 0);
 const inIntervals = (timestamp, intervals) => intervals.some(({ startUtc, endUtc }) => timestamp >= startUtc && timestamp <= endUtc);
+
+function visibleMeridianCrossings(startMs, location, astronomicalNight) {
+  if (!astronomicalNight.length || Math.abs(location.latitudeDeg) === 90) return [];
+  const observer = new Observer(location.latitudeDeg, location.longitudeDeg, location.elevationM ?? 0);
+  return [0, 12].flatMap(hourAngle => {
+    const crossing = SearchHourAngle(STAR, observer, hourAngle, new Date(startMs));
+    const timestampUtc = crossing.time.date.toISOString();
+    if (crossing.hor.altitude <= 0 || !inIntervals(timestampUtc, astronomicalNight)) return [];
+    const direction = crossing.hor.altitude > 89.99 ? 'zenith' : Math.cos(crossing.hor.azimuth * Math.PI / 180) > 0 ? 'north' : 'south';
+    return [{ timestampUtc, direction }];
+  }).sort((a, b) => a.timestampUtc.localeCompare(b.timestampUtc));
+}
 const bestMoment = (samples, intervals, moonUp) => {
   const candidates = samples.filter((sample) => inIntervals(sample.timestampUtc, intervals) && (moonUp === undefined || sample.isMoonUp === moonUp));
   if (!candidates.length) return null;
@@ -161,6 +173,7 @@ export function analyzeNight({ nightDateUtc, location, object, objectLimitDeg = 
     effectiveMoonDownMinutes: totalMinutes(effectiveMoonDown),
     effectiveMoonUpMinutes: totalMinutes(effectiveMoonUp),
     usefulCulmination: bestMoment(samples, effective),
+    meridianCrossings: visibleMeridianCrossings(startMs, location, astronomicalNight),
     bestMoonDown: bestMoment(samples, effectiveMoonDown, false),
     bestMoonUp: bestMoment(samples, effectiveMoonUp, true),
     moonIlluminationRange: range(values('moonIlluminationFraction')),

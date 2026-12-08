@@ -118,7 +118,12 @@ const objects = objectsData
   });
 const photographed = objects.filter((object) => object.source === 'gallery');
 const pending = objects.filter((object) => object.source === 'pending');
-const clientData = JSON.stringify({ lang, texts: { ...t, ...apparentSizeText, framing: framingText }, moonPhases: moonPhaseText[lang], objects }).replace(/</g, '\\u003c');
+const meridianText = {
+  ca: { label: 'Creuament del meridià', north: 'Meridià nord', south: 'Meridià sud', zenith: 'Meridià al zenit', none: 'Cap creuament visible durant la nit astronòmica' },
+  es: { label: 'Cruce de meridiano', north: 'Meridiano norte', south: 'Meridiano sur', zenith: 'Meridiano en el cenit', none: 'Sin cruce visible durante la noche astronómica' },
+  en: { label: 'Meridian crossing', north: 'North meridian', south: 'South meridian', zenith: 'Meridian at the zenith', none: 'No visible crossing during astronomical night' },
+}[lang];
+const clientData = JSON.stringify({ lang, texts: { ...t, ...apparentSizeText, framing: framingText, meridian: meridianText }, moonPhases: moonPhaseText[lang], objects }).replace(/</g, '\\u003c');
 ---
 
 <Layout title={t.title} description={t.intro} lang={lang} languageLinks={languageLinks.planning(base)} focused>
@@ -251,6 +256,7 @@ const clientData = JSON.stringify({ lang, texts: { ...t, ...apparentSizeText, fr
             </div>
           </details></div>
         </div>
+        <p><strong>{meridianText.label}</strong> · <span data-meridian-crossings aria-live="polite">—</span></p>
         <div class="planning-legend"><span class="planning-legend__object">— {t.objectCurve}</span><span class="planning-legend__moon">— {t.moonCurve}</span><span class="planning-legend__threshold" data-threshold-legend>┄ {t.threshold}</span><span class="planning-legend__darkness">■ {t.astronomyNight}</span></div>
         <div class="planning-chart" data-chart-wrap>
           <svg viewBox="0 0 1000 430" role="img" aria-label={t.detail} data-night-chart></svg>
@@ -1213,6 +1219,10 @@ const clientData = JSON.stringify({ lang, texts: { ...t, ...apparentSizeText, fr
   const selectNight = (date?: string) => {
     selectedNight = analysis?.nights.find((night: any) => night.nightDateUtc === date) ?? analysis?.nights[0];
     root.querySelector<HTMLElement>('[data-night-date]')!.textContent = `${selectedNight.nightDateUtc} · UTC`;
+    const crossings = root.querySelector<HTMLElement>('[data-meridian-crossings]')!;
+    crossings.textContent = selectedNight.meridianCrossings
+      .map(({ direction, timestampUtc }) => `${config.texts.meridian[direction]} · ${time(timestampUtc)}`).join(' / ')
+      || config.texts.meridian.none;
     const nightSamples = selectedNight.samples.filter((sample: any) => sample.isAstronomicalNight);
     const lunarSample = nightSamples[Math.floor(nightSamples.length / 2)] ?? selectedNight.samples[Math.floor(selectedNight.samples.length / 2)];
     const phaseIndex = moonPhaseIndex(lunarSample.moonPhaseDeg ?? 0);
