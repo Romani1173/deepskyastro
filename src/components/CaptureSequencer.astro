@@ -27,6 +27,11 @@ const guideText = {
   en:{label:'Capture Sequencer guide',tooltip:'Complete guide to both calculation modes'},
 }[lang];
 const optional = { ca: 'opcional', es: 'opcional', en: 'optional' }[lang];
+const openTimePicker = {
+  ca: 'Tria l’hora d’inici',
+  es: 'Elegir la hora de inicio',
+  en: 'Choose the start time',
+}[lang];
 ---
 <Layout title={t.title} description={t.intro} lang={lang} languageLinks={languageLinks.captureSequencer(base)} focused>
   <article class="capture-tool" data-capture-tool data-lang={lang} data-copy={JSON.stringify(t)} data-mode-copy={JSON.stringify(modeText)}>
@@ -50,7 +55,15 @@ const optional = { ca: 'opcional', es: 'opcional', en: 'optional' }[lang];
           <label>{t.iterations}<span><input name="iterations" type="number" min="1" max="50" step="1" value="3" /></span></label>
           <label class="meridian-option" data-nina-only hidden><span><input name="meridian" type="checkbox" />{modeText.meridian}</span><small>{modeText.meridianHelp}</small></label>
           <div class="capture-schedule">
-            <label for="capture-start">{modeText.start} ({optional})<span><input id="capture-start" name="startTime" type="time" /></span></label>
+            <div class="capture-start">
+              <label for="capture-start">{modeText.start} ({optional})</label>
+              <div class="capture-start__control">
+                <input id="capture-start" name="startTime" type="time" />
+                <button type="button" class="capture-start__clock" aria-label={openTimePicker} title={openTimePicker} hidden>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
+                </button>
+              </div>
+            </div>
             <div class="capture-end">
               <label id="capture-end-label" for="capture-end">{modeText.end}</label>
               <output id="capture-end" for="capture-start" aria-labelledby="capture-end-label">—</output>
@@ -108,6 +121,19 @@ const optional = { ca: 'opcional', es: 'opcional', en: 'optional' }[lang];
     const filterLabel=(id:string)=>root.querySelector<HTMLInputElement>(`[data-filter-toggle][value="${id}"]`)?.closest('label')?.querySelector('strong')?.textContent||id;
     const visibleFilterRows=()=>[...list.querySelectorAll<HTMLElement>('[data-filter-row]:not([hidden])')];
     const startTime = form.querySelector<HTMLInputElement>('#capture-start')!;
+    const clockButton = form.querySelector<HTMLButtonElement>('.capture-start__clock')!;
+    if (typeof startTime.showPicker === 'function') {
+      clockButton.hidden = false;
+      clockButton.addEventListener('click', () => {
+        startTime.focus();
+        try {
+          startTime.showPicker();
+        } catch {
+          // Keep the native control available if the browser blocks showPicker().
+          clockButton.hidden = true;
+        }
+      });
+    }
     const finishTime = form.querySelector<HTMLOutputElement>('#capture-end')!;
     const endTime = (start: string, elapsedSeconds: number) => {
       const [hours, minutes] = start.split(':').map(Number);
@@ -183,7 +209,13 @@ const optional = { ca: 'opcional', es: 'opcional', en: 'optional' }[lang];
 .capture-form label{font-size:.85rem;line-height:1.45}
 .capture-form input{min-height:2.65rem;font:400 1rem/1.45 var(--font-technical);font-variant-numeric:tabular-nums}
 .capture-schedule{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,3fr);gap:.75rem}
-.capture-end{display:grid;grid-template-rows:auto 1fr;gap:.35rem;min-width:0}
+.capture-start,.capture-end{display:grid;grid-template-rows:auto 1fr;gap:.35rem;min-width:0}
+.capture-start__control{position:relative;align-self:end}
+.capture-start__control:has(.capture-start__clock:not([hidden])) input{padding-inline-end:2.55rem}
+.capture-start__control:has(.capture-start__clock:not([hidden])) input::-webkit-calendar-picker-indicator{display:none}
+.capture-start__clock:not([hidden]){position:absolute;inset-block:0;inset-inline-end:.25rem;display:grid;place-items:center;width:2.25rem;border:0;background:transparent;color:#edf4ff;cursor:pointer}
+.capture-start__clock:focus-visible{outline:2px solid var(--capture);outline-offset:-3px;border-radius:.35rem}
+.capture-start__clock svg{width:1.15rem;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .capture-end output{display:flex;align-items:center;align-self:end;min-height:2.65rem;padding:.62rem .68rem;border:1px solid rgba(var(--capture-rgb),.32);border-radius:.45rem;background:rgba(var(--capture-rgb),.055);color:#edf4ff;font:400 1rem/1.45 var(--font-technical);font-variant-numeric:tabular-nums}
 .capture-form label b{font:400 .8rem/1.45 var(--font-technical)}
 /* Capture controls share the section blue; filter identities keep their colours. */
