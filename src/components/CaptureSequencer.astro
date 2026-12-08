@@ -27,6 +27,11 @@ const guideText = {
   en:{label:'Capture Sequencer guide',tooltip:'Complete guide to both calculation modes'},
 }[lang];
 const optional = { ca: 'opcional', es: 'opcional', en: 'optional' }[lang];
+const resetOperations = {
+  ca: 'Restableix els valors per defecte',
+  es: 'Restablecer valores por defecto',
+  en: 'Restore defaults',
+}[lang];
 const openTimePicker = {
   ca: 'Tria l’hora d’inici',
   es: 'Elegir la hora de inicio',
@@ -47,7 +52,7 @@ const openTimePicker = {
           <label>{t.afEvery}<span><input name="afEvery" type="number" min="1" step="1" value="60" /><b>min</b></span></label>
           <label>{t.afTime}<span><input name="afTime" type="number" min="0" step="1" value="235" /><b>{t.seconds}</b></span></label>
           <label>{t.filterTime}<span><input name="filterTime" type="number" min="0" step="1" value="7" /><b>{t.seconds}</b></span></label>
-        </div><p class="form-note">{t.initial}</p></fieldset>
+        </div><p class="form-note">{t.initial}</p><button class="secondary-action" type="button" data-reset-operations>{resetOperations}</button></fieldset>
         <fieldset><legend>02 · {t.session}</legend><div class="field-grid field-grid--four">
           <label data-available-only>{t.hours}<span><input name="hours" type="number" min="0" max="24" step="1" value="6" /></span></label>
           <label data-available-only>{t.minutes}<span><input name="minutes" type="number" min="0" max="59" step="1" value="0" /></span></label>
@@ -109,8 +114,24 @@ const openTimePicker = {
     const operationNames=['ditherEvery','ditherTime','lightTime','afEvery','afTime','filterTime'];
     const operationStorageKey='deepskyastro:capture-sequencer:operations:v2';
     const sequenceStorageKey='deepskyastro:capture-sequencer:sequence:v1';
-    try{const saved=JSON.parse(localStorage.getItem(operationStorageKey)||'{}');for(const name of operationNames){const field=form.elements.namedItem(name) as HTMLInputElement|null,value=Number(saved[name]);if(field&&Number.isFinite(value)&&value>=0)field.value=String(value)}}catch{}
-    const saveOperations=()=>{const values=Object.fromEntries(operationNames.map((name)=>[name,Number((form.elements.namedItem(name) as HTMLInputElement).value)]));try{localStorage.setItem(operationStorageKey,JSON.stringify(values))}catch{}};
+    const operationFields = operationNames.map(name => form.elements.namedItem(name) as HTMLInputElement);
+    const saveOperations = () => {
+      const values = Object.fromEntries(operationFields.map(field => [field.name, Number(field.value)]));
+      try { localStorage.setItem(operationStorageKey, JSON.stringify({ ...values, cadenceVersion: 1 })); } catch {}
+    };
+    try {
+      const saved = JSON.parse(localStorage.getItem(operationStorageKey) || '{}');
+      const matchesOldDefaults = !saved.cadenceVersion && [3, 6].some(lightTime =>
+        [4, 6, lightTime, 60, 235, 5].every((value, index) => saved[operationNames[index]] === value));
+      if (matchesOldDefaults) {
+        saveOperations();
+      } else {
+        for (const field of operationFields) {
+          const value = saved[field.name];
+          if (typeof value === 'number' && Number.isFinite(value) && value >= 0) field.value = String(value);
+        }
+      }
+    } catch {}
     let savedSequence:any=null;
     try{savedSequence=JSON.parse(localStorage.getItem(sequenceStorageKey)||'null')}catch{}
     const saveSequence=()=>{const fields=Object.fromEntries([...form.querySelectorAll<HTMLInputElement>('input[name]')].map((input)=>[input.name,input.type==='checkbox'?input.checked:input.value]));const filterState=Object.fromEntries([...list.querySelectorAll<HTMLElement>('[data-filter-row]')].map((row)=>{const id=row.dataset.filterId||'',toggle=root.querySelector<HTMLInputElement>(`[data-filter-toggle][value="${id}"]`),percentage=row.querySelector<HTMLInputElement>('[data-percentage-control] input'),lights=row.querySelector<HTMLInputElement>('[data-lights-control] input');return [id,{selected:Boolean(toggle?.checked),percentage:percentage?.value,lights:lights?.value}]}));try{localStorage.setItem(sequenceStorageKey,JSON.stringify({mode,fields,filters:filterState}))}catch{}};
@@ -191,6 +212,12 @@ const openTimePicker = {
     }
     if(savedSequence?.filters)for(const [id,state] of Object.entries<any>(savedSequence.filters)){const row=list.querySelector<HTMLElement>(`[data-filter-row][data-filter-id="${id}"]`),toggle=root.querySelector<HTMLInputElement>(`[data-filter-toggle][value="${id}"]`);if(!row||!toggle)continue;toggle.checked=Boolean(state.selected);row.hidden=!toggle.checked;const percentage=row.querySelector<HTMLInputElement>('[data-percentage-control] input'),lights=row.querySelector<HTMLInputElement>('[data-lights-control] input');if(percentage&&state.percentage)percentage.value=state.percentage;if(lights&&state.lights)lights.value=state.lights}
     root.querySelectorAll<HTMLButtonElement>('[data-mode]').forEach(button=>button.addEventListener('click',()=>setMode(button.dataset.mode||'available')));
+    form.querySelector('[data-reset-operations]')?.addEventListener('click', () => {
+      for (const field of operationFields) field.value = field.defaultValue;
+      saveOperations();
+      render();
+      saveSequence();
+    });
     root.querySelectorAll<HTMLInputElement>('[data-filter-toggle]').forEach((toggle)=>toggle.addEventListener('change',()=>{const row=list.querySelector<HTMLElement>(`[data-filter-row][data-filter-id="${toggle.value}"]`);if(!row)return;if(toggle.checked){percentageInput(row).value='5';const currentTotal=visibleFilterRows().reduce((sum,item)=>sum+(Number(percentageInput(item).value)||0),0);if(currentTotal+5>100){const donor=visibleFilterRows().filter(item=>item!==row&&Number(percentageInput(item).value)>5).sort((a,b)=>Number(percentageInput(b).value)-Number(percentageInput(a).value))[0];if(donor)percentageInput(donor).value=String(Number(percentageInput(donor).value)-5)}row.hidden=false}else row.hidden=true;refreshPercentageTotal();render();saveSequence()}));list.querySelectorAll<HTMLInputElement>('[data-percentage-control] input').forEach((input)=>{input.addEventListener('input',()=>constrainPercentage(input));input.addEventListener('change',()=>finishPercentageEdit(input));input.addEventListener('blur',()=>finishPercentageEdit(input))});for(const name of operationNames){const field=form.elements.namedItem(name) as HTMLInputElement|null;field?.addEventListener('input',saveOperations);field?.addEventListener('change',saveOperations)}form.addEventListener('input',()=>{render();saveSequence()});form.addEventListener('change',()=>{render();saveSequence()});refreshPercentageTotal();setMode(savedSequence?.mode==='nina'?'nina':'available');
   });
 </script>
@@ -208,9 +235,12 @@ const openTimePicker = {
 .capture-tool{font-synthesis:none}
 .capture-form label{font-size:.85rem;line-height:1.45}
 .capture-form input{min-height:2.65rem;font:400 1rem/1.45 var(--font-technical);font-variant-numeric:tabular-nums}
-.capture-schedule{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,3fr);gap:.75rem}
+.capture-schedule{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:.75rem;min-width:0}
+.capture-start{flex:1 1 12rem}
+.capture-end{flex:2 1 16rem}
 .capture-start,.capture-end{display:grid;grid-template-rows:auto 1fr;gap:.35rem;min-width:0}
-.capture-start__control{position:relative;align-self:end}
+.capture-start__control{position:relative;align-self:end;min-width:0}
+.capture-start__control input{display:block;width:100%;min-width:0;max-width:100%}
 .capture-start__control:has(.capture-start__clock:not([hidden])) input{padding-inline-end:2.55rem}
 .capture-start__control:has(.capture-start__clock:not([hidden])) input::-webkit-calendar-picker-indicator{display:none}
 .capture-start__clock:not([hidden]){position:absolute;inset-block:0;inset-inline-end:.25rem;display:grid;place-items:center;width:2.25rem;border:0;background:transparent;color:#edf4ff;cursor:pointer}
@@ -242,6 +272,5 @@ const openTimePicker = {
 .percentage-total strong{font:400 .95rem/1.45 var(--font-technical);font-variant-numeric:tabular-nums}
 .form-note,.sequence-card p,.meridian-option small{font-size:.8rem;line-height:1.55}
 @media(max-width:560px){.field-grid--three,.field-grid--four{grid-template-columns:repeat(2,minmax(0,1fr))}.overhead-card dl div{flex-wrap:wrap;gap:.15rem .6rem}}
-@media(max-width:560px){.capture-schedule{grid-template-columns:minmax(0,2fr) minmax(0,3fr)}}
-@media(max-width:380px){.field-grid--three,.field-grid--four,.capture-schedule{grid-template-columns:1fr}}
+@media(max-width:380px){.field-grid--three,.field-grid--four{grid-template-columns:1fr}}
 </style>
