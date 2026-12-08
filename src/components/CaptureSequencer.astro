@@ -235,12 +235,11 @@ const openTimePicker = {
 .capture-tool{font-synthesis:none}
 .capture-form label{font-size:.85rem;line-height:1.45}
 .capture-form input{min-height:2.65rem;font:400 1rem/1.45 var(--font-technical);font-variant-numeric:tabular-nums}
-.capture-schedule{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:.75rem;min-width:0}
-.capture-start{flex:1 1 12rem}
-.capture-end{flex:2 1 16rem}
-.capture-start,.capture-end{display:grid;grid-template-rows:auto 1fr;gap:.35rem;min-width:0}
-.capture-start__control{position:relative;align-self:end;min-width:0}
-.capture-start__control input{display:block;width:100%;min-width:0;max-width:100%}
+.capture-schedule{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr);gap:.75rem;min-width:0}
+.capture-start,.capture-end{display:grid;grid-template-columns:minmax(0,1fr);gap:.35rem;min-width:0}
+.capture-start__control{position:relative;min-width:0;overflow:hidden;border-radius:.45rem}
+.capture-start__control input{display:block;box-sizing:border-box;width:100%;min-width:0;max-width:100%}
+.capture-start__control input:focus-visible{outline-offset:-3px}
 .capture-start__control:has(.capture-start__clock:not([hidden])) input{padding-inline-end:2.55rem}
 .capture-start__control:has(.capture-start__clock:not([hidden])) input::-webkit-calendar-picker-indicator{display:none}
 .capture-start__clock:not([hidden]){position:absolute;inset-block:0;inset-inline-end:.25rem;display:grid;place-items:center;width:2.25rem;border:0;background:transparent;color:#edf4ff;cursor:pointer}
