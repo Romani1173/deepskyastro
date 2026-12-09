@@ -167,6 +167,7 @@ export function analyzeNight({ nightDateUtc, location, object, objectLimitDeg = 
     samples,
     intervals: { astronomicalNight, objectAbove30, effective, effectiveMoonDown, effectiveMoonUp },
     astronomicalNightMinutes: totalMinutes(astronomicalNight),
+    moonFreeMinutes: totalMinutes(intersectIntervals(astronomicalNight, moonDown)),
     maxObjectAltitudeDeg: samples.filter((sample) => sample.isAstronomicalNight).reduce((max, sample) => Math.max(max, sample.objectAltitudeDeg), -Infinity),
     timeAbove30Minutes: totalMinutes(objectAbove30),
     effectiveMinutes: totalMinutes(effective),

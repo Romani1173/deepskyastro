@@ -257,7 +257,13 @@ const clientData = JSON.stringify({ lang, texts: { ...t, ...apparentSizeText, fr
           </details></div>
         </div>
         <p><strong>{meridianText.label}</strong> · <span data-meridian-crossings aria-live="polite">—</span></p>
-        <div class="planning-legend"><span class="planning-legend__object">— {t.objectCurve}</span><span class="planning-legend__moon">— {t.moonCurve}</span><span class="planning-legend__threshold" data-threshold-legend>┄ {t.threshold}</span><span class="planning-legend__darkness">■ {t.astronomyNight}</span></div>
+        <div class="planning-legend">
+          <span class="planning-legend__object">— {t.objectCurve}</span>
+          <span class="planning-legend__moon">— {t.moonCurve}</span>
+          <span class="planning-legend__threshold" data-threshold-legend>┄ {t.threshold}</span>
+          <span class="planning-legend__darkness">■ {t.astronomyNight} · <strong data-night-total aria-live="polite">—</strong></span>
+          <span>{{ ca: 'Temps sense Lluna', es: 'Tiempo sin Luna', en: 'Moon-free time' }[lang]} (&lt;0°) · <strong data-night-moon-free aria-live="polite">—</strong></span>
+        </div>
         <div class="planning-chart" data-chart-wrap>
           <svg viewBox="0 0 1000 430" role="img" aria-label={t.detail} data-night-chart></svg>
           <div class="planning-tooltip" data-chart-tooltip hidden></div>
@@ -1219,6 +1225,8 @@ const clientData = JSON.stringify({ lang, texts: { ...t, ...apparentSizeText, fr
   const selectNight = (date?: string) => {
     selectedNight = analysis?.nights.find((night: any) => night.nightDateUtc === date) ?? analysis?.nights[0];
     root.querySelector<HTMLElement>('[data-night-date]')!.textContent = `${selectedNight.nightDateUtc} · UTC`;
+    root.querySelector<HTMLElement>('[data-night-total]')!.textContent = minutes(selectedNight.astronomicalNightMinutes);
+    root.querySelector<HTMLElement>('[data-night-moon-free]')!.textContent = minutes(selectedNight.moonFreeMinutes);
     const crossings = root.querySelector<HTMLElement>('[data-meridian-crossings]')!;
     crossings.textContent = selectedNight.meridianCrossings
       .map(({ direction, timestampUtc }) => `${config.texts.meridian[direction]} · ${time(timestampUtc)}`).join(' / ')

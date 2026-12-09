@@ -69,7 +69,7 @@ const controls = {
           <label data-available-only>{t.minutes}<span><input name="minutes" type="number" min="0" max="59" step="1" value="0" /></span></label>
           <label>{t.exposure}<span><input name="exposure" type="number" min="10" step="10" value="300" /><b>{t.seconds}</b></span></label>
           <label>{t.iterations}<span><input name="iterations" type="number" min="1" max="50" step="1" value="3" /></span></label>
-          <label class="meridian-option" data-nina-only hidden><span><input name="meridian" type="checkbox" />{modeText.meridian}</span><small>{modeText.meridianHelp}</small></label>
+          <label class="meridian-option"><span><input name="meridian" type="checkbox" />{modeText.meridian}</span><small>{modeText.meridianHelp}</small></label>
           <div class="capture-schedule">
             <div class="capture-start">
               <label for="capture-start">{modeText.start} ({optional})</label>
@@ -227,11 +227,25 @@ const controls = {
       const filters=rows.map((row)=>({id:row.dataset.filterId||'',name:filterLabel(row.dataset.filterId||''),weight:Number(row.querySelector<HTMLInputElement>('[data-percentage-control] input')?.value)})).filter(x=>x.name&&x.weight>0);
       const common={exposureSeconds:num('exposure'),iterations:num('iterations'),ditherEvery:num('ditherEvery'),ditherDurationSeconds:num('ditherTime'),lightOverheadSeconds:num('lightTime'),autofocusIntervalSeconds:num('afEvery')*60,autofocusDurationSeconds:num('afTime'),filterChangeSeconds:num('filterTime')};
       let result:any;
-      if(mode==='available') result=calculateCaptureSequence({...common,totalSeconds:num('hours')*3600+num('minutes')*60,filters});
+      const meridian=(form.elements.namedItem('meridian') as HTMLInputElement).checked?360:0;
+      if(mode==='available') {
+        const totalSeconds=num('hours')*3600+num('minutes')*60;
+        result=totalSeconds>0&&totalSeconds<=meridian ? {valid:false,reason:'too-short'} : calculateCaptureSequence({...common,totalSeconds:totalSeconds-meridian,filters});
+        if(result.valid) result={...result,totalSeconds,elapsedSeconds:result.elapsedSeconds+meridian,meridianSeconds:meridian};
+      }
       else{
         const allocation=rows.map((row)=>({id:row.dataset.filterId||'',name:filterLabel(row.dataset.filterId||''),count:Number(row.querySelector<HTMLInputElement>('[data-lights-control] input')?.value)||0})).filter(item=>item.count>0);
         const simulation=allocation.length?simulateCapture(common,allocation):null;
-        const meridian=(form.elements.namedItem('meridian') as HTMLInputElement).checked?360:0;
+        const totalLights=allocation.reduce((total,item)=>total+item.count,0);
+        const shareFormat=new Intl.NumberFormat(root.dataset.lang,{style:'percent',maximumFractionDigits:1});
+        for(const row of rows){
+          const count=allocation.find(item=>item.id===row.dataset.filterId)?.count??0;
+          const control=row.querySelector<HTMLElement>('[data-lights-control] b')!;
+          const share=document.createElement('small');
+          share.className='capture-filter-share';
+          share.textContent=totalLights ? shareFormat.format(count/totalLights) : '—';
+          control.replaceChildren(t.lights,share);
+        }
         result=simulation?{valid:true,iterations:num('iterations'),allocation,...simulation,elapsedSeconds:simulation.elapsedSeconds+meridian,remainingSeconds:0,meridianSeconds:meridian}:{valid:false,reason:'incomplete'};
       }
       const panel=root.querySelector<HTMLElement>('[data-result]')!,status=root.querySelector<HTMLElement>('[data-status]')!;
@@ -252,7 +266,7 @@ const controls = {
       root.querySelector<HTMLElement>('[data-allocation]')!.innerHTML=result.allocation.map((filter:any)=>`<div><strong>${filter.name}:&nbsp;&nbsp;</strong><span>${filter.count}×${num('exposure')} s</span><i>→</i><b>${filter.count} lights</b><i>→</i><em>${compactDuration(filter.count*num('exposure'))}</em></div>`).join('');
       root.querySelector<HTMLElement>('[data-total-iterations]')!.textContent=t.totalIterations.replace('{count}',String(result.iterations));
       root.querySelector<HTMLElement>('[data-allocation-total]')!.innerHTML=result.allocation.map((filter:any)=>{const total=filter.count*result.iterations;return `<div><strong>${filter.name}:&nbsp;&nbsp;</strong><span>${total}×${num('exposure')} s</span><i>→</i><b>${total} lights</b><i>→</i><em>${compactDuration(total*num('exposure'))}</em></div>`}).join('');
-      root.querySelector<HTMLElement>('[data-meridian-result]')!.hidden=!(mode==='nina'&&result.meridianSeconds);
+      root.querySelector<HTMLElement>('[data-meridian-result]')!.hidden=!result.meridianSeconds;
     };
     const setMode=(next:string)=>{mode=next;root.querySelectorAll<HTMLButtonElement>('[data-mode]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.mode===mode)));root.querySelectorAll<HTMLElement>('[data-available-only]').forEach(item=>item.hidden=mode!=='available');root.querySelectorAll<HTMLElement>('[data-nina-only]').forEach(item=>item.hidden=mode!=='nina');root.querySelectorAll<HTMLElement>('[data-percentage-control]').forEach(item=>item.hidden=mode!=='available');root.querySelectorAll<HTMLElement>('[data-lights-control]').forEach(item=>item.hidden=mode!=='nina');root.querySelector<HTMLElement>('[data-percentage-total-box]')!.hidden=mode!=='available';root.querySelector<HTMLElement>('[data-sequence-note]')!.textContent=mode==='nina'?modeCopy.exact:t.approx;root.querySelector<HTMLElement>('[data-mode-intro]')!.textContent=mode==='nina'?modeCopy.ninaIntro:t.intro;render();saveSequence()};
     if(savedSequence?.fields)for(const [name,value] of Object.entries(savedSequence.fields)){if(operationNames.includes(name))continue;const input=form.elements.namedItem(name) as HTMLInputElement|null;if(input){if(input.type==='checkbox')input.checked=Boolean(value);else input.value=String(value)}}
@@ -331,6 +345,7 @@ const controls = {
 .overhead-card dd{font:400 .9rem/1.55 var(--font-technical);font-variant-numeric:tabular-nums}
 .percentage-total strong{font:400 .95rem/1.45 var(--font-technical);font-variant-numeric:tabular-nums}
 .form-note,.sequence-card p,.meridian-option small{font-size:.8rem;line-height:1.55}
+.capture-filter-share{margin-inline-start:.55rem;color:var(--color-muted);font:400 .8rem var(--font-technical);white-space:nowrap}
 @media(max-width:560px){.field-grid--three,.field-grid--four{grid-template-columns:repeat(2,minmax(0,1fr))}.overhead-card dl div{flex-wrap:wrap;gap:.15rem .6rem}}
 @media(max-width:380px){.field-grid--three,.field-grid--four{grid-template-columns:1fr}}
 </style>
