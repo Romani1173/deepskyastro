@@ -1,10 +1,11 @@
 ---
 import ResultExports from './ResultExports.astro';
+import { toolPageProps } from '../lib/seo';
 import Layout from '../layouts/Layout.astro';
 import SessionToolLink from './SessionToolLink.astro';
 import ToolFeedbackDemo from './ToolFeedbackDemo.astro';
 import type { Lang } from '../i18n';
-import { captureSequencerGuideHref, captureSequencerHref, languageLinks, sessionPreparationHref } from '../i18n';
+import { captureSequencerGuideHref, sessionPreparationHref } from '../i18n';
 interface Props { lang: Lang; }
 const { lang } = Astro.props;
 const base = import.meta.env.BASE_URL;
@@ -43,7 +44,7 @@ const controls = {
   en: { up: 'Increase', down: 'Decrease', apply: 'Apply' },
 }[lang];
 ---
-<Layout title={t.title} description={t.intro} lang={lang} languageLinks={languageLinks.captureSequencer(base)} focused>
+<Layout {...toolPageProps('captureSequencer', lang, base)} focused>
   <article class="capture-tool" data-capture-tool data-lang={lang} data-copy={JSON.stringify(t)} data-mode-copy={JSON.stringify(modeText)}>
     <SessionToolLink lang={lang} href={sessionPreparationHref(lang, base)} />
     <header class="capture-tool__header"><h1>{t.title}</h1><p data-mode-intro>{t.intro}</p><a class="capture-guide-link" href={captureSequencerGuideHref(lang, base)} title={guideText.tooltip}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 5.5c3.2-.8 5.9-.3 8.5 1.6v12c-2.6-1.9-5.3-2.4-8.5-1.6zM20.5 5.5c-3.2-.8-5.9-.3-8.5 1.6v12c2.6-1.9 5.3-2.4 8.5-1.6z" /></svg><span>{guideText.label}</span></a></header>

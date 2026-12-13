@@ -1,6 +1,7 @@
 ---
 import type { Lang } from '../i18n';
-import { equipmentAnalyzerHref, languageLinks } from '../i18n';
+import { equipmentAnalyzerHref } from '../i18n';
+import { toolPageProps } from '../lib/seo';
 import Layout from '../layouts/Layout.astro';
 
 interface Props { lang: Lang; }
@@ -53,7 +54,7 @@ const content = {
 const t = content[lang];
 ---
 
-<Layout title={t.title} description={t.intro} lang={lang} languageLinks={languageLinks.equipmentAnalyzerGuide(base)} focused>
+<Layout {...toolPageProps('equipmentAnalyzerGuide', lang, base)} focused>
   <article class="analyser-guide">
     <a class="analyser-guide__back" href={equipmentAnalyzerHref(lang, base)}>← {t.back}</a>
     <header class="analyser-guide__hero">

@@ -5,9 +5,11 @@ import { getCollection, render } from 'astro:content';
 import Layout from '../layouts/Layout.astro';
 import type { Lang } from '../i18n';
 import { articlesHref, copy, homeHref, localeFor, withBase } from '../i18n';
-import { articleTexts, articleWebHref, localizedArticle, topicNames, type Article, type ArticleText } from '../lib/articles';
+import { articleTexts, articleWebHref, localizedArticle, relatedArticles, topicNames, type Article, type ArticleText } from '../lib/articles';
+import { articleSeo } from '../data/article-seo';
 import { imageSizes, optimizedImage, optimizedVariant } from '../lib/optimized-images';
 import ArticleCard from './ArticleCard.astro';
+import ArticleResources from './ArticleResources.astro';
 import ReactionHeart from './ReactionHeart.astro';
 import { author, breadcrumbList, publicUrl, shortenDescription } from '../lib/seo';
 
@@ -25,6 +27,7 @@ const labels = {
 	en: { contents: 'Article contents', back: 'All articles', useful: 'Was this useful?', more: 'Keep reading', pdf: 'Also as PDF', languages: { ca: 'Catalan', es: 'Spanish', en: 'English' } },
 }[lang];
 const { titulo, resumen } = localizedArticle(article, lang);
+const metadata = articleSeo[article.data.translationKey]?.[lang] ?? { title: titulo, description: shortenDescription(resumen) };
 const texts = await articleTexts();
 const languageLinks = Object.fromEntries((['ca', 'es', 'en'] as const).map((target) => [target, articleWebHref(texts, article, target, base) ?? `${articlesHref(target, base)}#article-${article.data.slug}`])) as Record<Lang, string>;
 const pageHref = articleWebHref(texts, article, lang, base)!;
@@ -35,10 +38,8 @@ const isoDate = article.data.fecha.toISOString().slice(0, 10);
 const date = new Intl.DateTimeFormat(localeFor(lang), { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(article.data.fecha);
 const coverPath = `articulos/${article.data.translationKey}/${article.data.portada}`;
 const cover = optimizedImage(coverPath, base);
-// «Continua llegint»: el artículo anterior y el siguiente por fecha (o los dos más cercanos en los extremos).
-const ordered = (await getCollection('articulos')).filter((candidate) => articleWebHref(texts, candidate, lang, base)).sort((a, b) => b.data.fecha.getTime() - a.data.fecha.getTime());
-const position = ordered.findIndex((candidate) => candidate.id === article.id);
-const neighbours = [ordered[position - 1], ordered[position + 1], ordered[position - 2], ordered[position + 2]].filter(Boolean).slice(0, 2);
+const neighbours = relatedArticles(article, await getCollection('articulos'), texts, lang);
+const pageUrl = publicUrl(pageHref, base);
 const pdfs = (['ca', 'es', 'en'] as const).filter((pdfLang) => article.data.pdfs[pdfLang]);
 const structuredData = {
 	'@context': 'https://schema.org',
@@ -48,7 +49,9 @@ const structuredData = {
 			...(translatedFrom ? { translationOfWork: { '@type': 'Article', url: publicUrl(translatedFrom, base), inLanguage: 'es' } } : {}),
 			headline: titulo,
 			description: resumen,
-			url: publicUrl(pageHref, base),
+			url: pageUrl,
+			mainEntityOfPage: pageUrl,
+			articleSection: topicNames[lang][article.data.tema],
 			inLanguage: lang,
 			datePublished: isoDate,
 			author,
@@ -60,7 +63,7 @@ const structuredData = {
 };
 ---
 
-<Layout title={titulo} description={shortenDescription(resumen)} image={optimizedVariant(coverPath, 960, base)} structuredData={structuredData} ogType="article" minimal lang={lang} languageLinks={languageLinks}>
+<Layout {...metadata} image={optimizedVariant(coverPath, 960, base)} structuredData={structuredData} ogType="article" minimal lang={lang} languageLinks={languageLinks}>
 	<article class="article-detail">
 		<nav class="article-breadcrumb" aria-label="Breadcrumb">
 			<a href={homeHref(lang, base)}>{copy[lang].home}</a>
@@ -90,6 +93,7 @@ const structuredData = {
 				<a class="article-end__back" href={articlesHref(lang, base)}>← {labels.back}</a>
 				<span class="article-end__like">{labels.useful} <ReactionHeart itemType="article" itemId={article.data.slug} lang={lang} placement="article-actions" /></span>
 			</div>
+			<ArticleResources lang={lang} translationKey={article.data.translationKey} />
 			{neighbours.length > 0 && (
 				<section aria-labelledby="article-end-more">
 					<h2 id="article-end-more">{labels.more}</h2>

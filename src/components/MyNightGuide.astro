@@ -1,6 +1,7 @@
 ---
 import type { Lang } from '../i18n';
-import { languageLinks, myNightHref } from '../i18n';
+import { myNightHref } from '../i18n';
+import { toolPageProps } from '../lib/seo';
 import Layout from '../layouts/Layout.astro';
 
 interface Props { lang: Lang; }
@@ -62,7 +63,7 @@ const content = {
 const t = content[lang];
 ---
 
-<Layout title={t.title} description={t.intro} lang={lang} languageLinks={languageLinks.myNightGuide(base)} focused>
+<Layout {...toolPageProps('myNightGuide', lang, base)} focused>
   <article class="my-night-guide">
     <a class="my-night-guide__back" href={myNightHref(lang, base)}>← {t.back}</a>
     <header><div aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3.5 5.5c3.2-.8 5.9-.3 8.5 1.6v12c-2.6-1.9-5.3-2.4-8.5-1.6zM20.5 5.5c-3.2-.8-5.9-.3-8.5 1.6v12c2.6-1.9 5.3-2.4 8.5-1.6z" /></svg></div><h1>{t.title}</h1></header>

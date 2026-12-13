@@ -87,7 +87,7 @@ const mainNavLabel = { ca: 'Navegació principal', es: 'Navegación principal', 
 	</head>
 	<body class:list={{ 'home-page': hero, 'equipment-section': compact }}>
 		{!minimal && !hero && <header class:list={{ 'site-header': true, 'site-shell': true, 'site-header--compact': hero, 'site-header--focused': focused }}>
-			{!focused && (hero ? <a class="site-brand" href={rootHref}>{SITE_TITLE}</a> : <><h1 class="site-title"><a href={homeHref(lang, base)}>{SITE_TITLE}</a></h1><p class="site-tagline">{copy[lang].siteDescription}</p></>)}
+			{!focused && (hero ? <a class="site-brand" href={rootHref}>{SITE_TITLE}</a> : <><div class="site-title"><a href={homeHref(lang, base)}>{SITE_TITLE}</a></div><p class="site-tagline">{copy[lang].siteDescription}</p></>)}
 			{!hero && <nav class="site-nav" aria-label={mainNavLabel}>
 				{nav.map((item) => <a href={item.href} data-nav-tone={item.tone} aria-current={currentPath === decodeURIComponent(item.href) || (item.href === galleryHref(lang, base) && isCategoryPage) ? 'page' : undefined}><SiteMapIcon name={item.icon} size="sm" /><span>{item.label}</span></a>)}
 			</nav>}

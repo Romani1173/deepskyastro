@@ -1,7 +1,7 @@
 // Utilidades de SEO compartidas: títulos, URL públicas y datos estructurados.
 // Solo afectan a lo que ven Google y las pestañas del navegador, no al diseño.
 import { PRODUCTION_SITE } from '../consts';
-import type { Lang } from '../i18n';
+import { copy, homeHref, languageLinks, toolSeo, type Lang } from '../i18n';
 
 /** Marca que se añade al final de cada título: «… | DeepSkyAstro». */
 export const TITLE_BRAND = 'DeepSkyAstro';
@@ -79,3 +79,36 @@ export const breadcrumbList = (items: Array<[string, string]>, base = '/') => ({
 	'@type': 'BreadcrumbList',
 	itemListElement: items.map(([name, path], index) => ({ '@type': 'ListItem', position: index + 1, name, item: publicUrl(path, base) })),
 });
+
+type ToolPage = keyof typeof toolSeo;
+const guideParents: Partial<Record<ToolPage, ToolPage>> = {
+	visibilityGuide: 'visibility',
+	moonGuide: 'moon',
+	planningGuide: 'planning',
+	equipmentAnalyzerGuide: 'equipmentAnalyzer',
+	captureSequencerGuide: 'captureSequencer',
+	myNightGuide: 'myNight',
+};
+
+/** Un único origen para los metadatos, las URL localizadas y las migas de cada herramienta. */
+export function toolPageProps(page: ToolPage, lang: Lang, base = '/') {
+	const { title, description } = toolSeo[page][lang];
+	const links = languageLinks[page](base);
+	const trail: Array<[string, string]> = [[copy[lang].home, homeHref(lang, base)]];
+	if (page !== 'sessionPreparation') {
+		trail.push([toolSeo.sessionPreparation[lang].title, languageLinks.sessionPreparation(base)[lang]]);
+	}
+	const parent = guideParents[page];
+	if (parent) trail.push([toolSeo[parent][lang].title, languageLinks[parent](base)[lang]]);
+	trail.push([title, links[lang]]);
+	return {
+		title, description, lang, languageLinks: links,
+		structuredData: {
+			'@context': 'https://schema.org',
+			'@graph': [
+				{ '@type': 'WebPage', name: title, description, url: publicUrl(links[lang], base), inLanguage: lang },
+				breadcrumbList(trail, base),
+			],
+		},
+	};
+}

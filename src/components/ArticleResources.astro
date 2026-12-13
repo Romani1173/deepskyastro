@@ -1,0 +1,53 @@
+---
+import { getEntry } from 'astro:content';
+import { equipmentGroups, itemHref } from '../data/equipment';
+import { categoryHref, copy, equipmentHref, languageLinks, photoHref, relatedResourcesLabel, solarGalleryLabel, toolSeo, type Lang } from '../i18n';
+import { photoText } from '../photoTranslations';
+
+interface Props { lang: Lang; translationKey: string; }
+const { lang, translationKey } = Astro.props;
+const base = import.meta.env.BASE_URL;
+
+// Navegación independiente del texto del autor. Los nombres de las fichas proceden de su traducción.
+type Resource = { href: string; label: string };
+const tool = (key: keyof typeof toolSeo): Resource => ({
+	href: languageLinks[key](base)[lang],
+	label: toolSeo[key][lang].title,
+});
+const photo = async (id: string): Promise<Resource> => {
+	const entry = await getEntry('fotos', id);
+	if (!entry) throw new Error(`Missing linked photo ${id} in ${translationKey}`);
+	return { href: photoHref(lang, entry.id, base), label: photoText(entry, lang).objecte };
+};
+const camera = (): Resource => {
+	const group = equipmentGroups.find((group) => group.id === 'main')!;
+	const item = group.items.find((item) => item.id === 'main-camera')!;
+	return { href: itemHref(lang, group, item, base), label: item.title[lang] };
+};
+
+const resources: Record<string, () => (Resource | Promise<Resource>)[]> = {
+	'apilat-amb-pixinsight': () => [photo('ngc2237'), tool('captureSequencer')],
+	'astrofotografia-multisessio': () => [photo('m81m82'), tool('myNight'), tool('captureSequencerGuide')],
+	'fitxers-de-correccio': () => [camera(), tool('equipmentAnalyzer')],
+	'iniciacio-astrofotografia': () => [
+		{ href: equipmentHref(lang, base), label: copy[lang].myEquipment },
+		tool('sessionPreparation'), tool('equipmentAnalyzerGuide'),
+	],
+	'mapejant-sol-amb-pixinsight': () => [
+		{ href: categoryHref(lang, 'sun', base), label: solarGalleryLabel[lang] },
+	],
+	'mascares-a-pixinsight': () => [photo('m31'), photo('m8'), photo('ngc6995')],
+	'pixinsight-fase-lineal': () => [photo('ic1805hoo'), photo('ic1805sho')],
+	'pixinsight-fase-no-lineal': () => [photo('ngc2237')],
+	'planificar-sessio-astronomica': () => [tool('visibility'), tool('moon'), tool('planning'), tool('equipmentAnalyzer')],
+	'snr-en-astrofotografia-amateur': () => [tool('captureSequencer'), camera()],
+};
+const links = await Promise.all(resources[translationKey]?.() ?? []);
+---
+
+{links.length > 0 && (
+	<nav class="article-resources" aria-labelledby="article-resources-title">
+		<h2 id="article-resources-title">{relatedResourcesLabel[lang]}</h2>
+		<ul>{links.map(({ href, label }) => <li><a href={href}>{label}</a></li>)}</ul>
+	</nav>
+)}

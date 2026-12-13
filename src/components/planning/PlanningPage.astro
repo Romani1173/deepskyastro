@@ -1,6 +1,7 @@
 ---
 import type { Lang } from '../../i18n';
-import { languageLinks, planningGuideHref, sessionPreparationHref, visibilityHref, withBase } from '../../i18n';
+import { planningGuideHref, sessionPreparationHref, visibilityHref, withBase } from '../../i18n';
+import { toolPageProps } from '../../lib/seo';
 import Layout from '../../layouts/Layout.astro';
 import SessionToolLink from '../SessionToolLink.astro';
 import SiteMapIcon from '../SiteMapIcon.astro';
@@ -126,7 +127,7 @@ const meridianText = {
 const clientData = JSON.stringify({ lang, texts: { ...t, ...apparentSizeText, framing: framingText, meridian: meridianText }, moonPhases: moonPhaseText[lang], objects }).replace(/</g, '\\u003c');
 ---
 
-<Layout title={t.title} description={t.intro} lang={lang} languageLinks={languageLinks.planning(base)} focused>
+<Layout {...toolPageProps('planning', lang, base)} focused>
   <main class="planning" data-planning-root>
     <SessionToolLink lang={lang} href={sessionPreparationHref(lang, base)} visibilityHref={visibilityHref(lang, base)} />
     <header class="planning__header">

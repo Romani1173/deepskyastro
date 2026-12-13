@@ -1,6 +1,7 @@
 ---
 import type { Lang } from '../../i18n';
-import { languageLinks, moonHref } from '../../i18n';
+import { moonHref } from '../../i18n';
+import { toolPageProps } from '../../lib/seo';
 import Layout from '../../layouts/Layout.astro';
 import ToolGuideContent from './ToolGuideContent.astro';
 
@@ -44,6 +45,6 @@ const content = {
 } as const;
 const t = content[lang];
 ---
-<Layout title={t.title} description={t.intro} lang={lang} languageLinks={languageLinks.moonGuide(base)} focused>
+<Layout {...toolPageProps('moonGuide', lang, base)} focused>
   <ToolGuideContent content={t} href={moonHref(lang, base)} accent="var(--color-moon)" />
 </Layout>

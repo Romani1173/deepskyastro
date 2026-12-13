@@ -1,8 +1,9 @@
 ---
+import { toolPageProps } from '../lib/seo';
 import Layout from '../layouts/Layout.astro';
 import SiteMapIcon from './SiteMapIcon.astro';
 import type { Lang } from '../i18n';
-import { captureSequencerHref, equipmentAnalyzerHref, languageLinks, moonHref, moonTitles, myNightHref, planningHref, sessionPreparationCopy, visibilityHref } from '../i18n';
+import { captureSequencerHref, equipmentAnalyzerHref, moonHref, moonTitles, myNightHref, planningHref, sessionPreparationCopy, visibilityHref } from '../i18n';
 
 interface Props { lang: Lang; }
 const { lang } = Astro.props;
@@ -28,7 +29,7 @@ const steps = [
 ];
 ---
 
-<Layout title={text.title} description={text.intro} lang={lang} languageLinks={languageLinks.sessionPreparation(base)}>
+<Layout {...toolPageProps('sessionPreparation', lang, base)}>
 	<section class="session-path" aria-labelledby="session-path-title">
 		<header class="session-path__header">
 			<h1 id="session-path-title">{text.title}</h1>

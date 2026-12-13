@@ -51,7 +51,7 @@ a { color: inherit; }
 
 .site-header { padding: 2.5rem 0 1.5rem; text-align: center; }
 .site-header--compact { position: absolute; z-index: 1; left: 50%; width: min(1180px, calc(100% - 2rem)); padding: 1.25rem 0; transform: translateX(-50%); text-align: left; }
-.site-title { margin: 0; font-size: clamp(2rem, 5vw, 3.4rem); letter-spacing: -.04em; line-height: 1; }
+.site-title { margin: 0; font-weight: 700; font-size: clamp(2rem, 5vw, 3.4rem); letter-spacing: -.04em; line-height: 1; }
 .site-title a { color: var(--color-text); text-decoration: none; }
 .site-brand { color: var(--color-text); font-size: 1.1rem; font-weight: 700; text-decoration: none; white-space: nowrap; }
 .site-tagline { margin: .7rem 0 1.4rem; color: var(--color-muted); }
@@ -507,11 +507,11 @@ main { padding: 1rem 0 4rem; }
 .article-detail__cover { margin: 2rem 0; overflow: hidden; border: 1px solid var(--color-border); border-radius: 1rem; background: #05070c; }
 .article-detail__cover img { display: block; width: 100%; max-height: 560px; object-fit: contain; }
 .article-toc { margin: 2rem 0; padding: 1.25rem 1.4rem; border: 1px solid var(--color-border); border-radius: .8rem; background: var(--color-surface); }
-.article-toc ul { margin: .8rem 0 0; padding-left: 1.4rem; }
-.article-toc li + li { margin-top: .45rem; }
-.article-toc a { color: #75a7ff; text-decoration: none; }
-.article-toc a:hover,
-.article-toc a:focus-visible { color: #a9c7ff; text-decoration: none; }
+:is(.article-toc, .article-resources) ul { margin: .8rem 0 0; padding-left: 1.4rem; }
+:is(.article-toc, .article-resources) li + li { margin-top: .45rem; }
+:is(.article-toc, .article-resources) a { color: #75a7ff; text-decoration: none; }
+:is(.article-toc, .article-resources) a:hover,
+:is(.article-toc, .article-resources) a:focus-visible { color: #a9c7ff; text-decoration: none; }
 .article-prose { font-size: 1.03rem; line-height: 1.8; }
 /* Ancho de lectura: unos 90 caracteres por línea en escritorio; las figuras siguen hasta 780 px. */
 .article-detail { --article-measure: 44.25rem; }

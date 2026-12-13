@@ -40,3 +40,30 @@ export const articlePaths = async (lang: Lang) => {
 		return text ? [{ params: { slug: text.data.ruta ?? article.data.slug }, props: { article, text } }] : [];
 	});
 };
+
+// Se priorizan las continuaciones por tema. La fecha solo desempata o completa las tarjetas.
+const suggestedReading: Record<string, string[]> = {
+	'apilat-amb-pixinsight': ['fitxers-de-correccio', 'astrofotografia-multisessio'],
+	'astrofotografia-multisessio': ['apilat-amb-pixinsight', 'fitxers-de-correccio'],
+	'fitxers-de-correccio': ['apilat-amb-pixinsight', 'snr-en-astrofotografia-amateur'],
+	'iniciacio-astrofotografia': ['planificar-sessio-astronomica', 'fitxers-de-correccio'],
+	'mapejant-sol-amb-pixinsight': ['pixinsight-fase-no-lineal', 'mascares-a-pixinsight'],
+	'mascares-a-pixinsight': ['pixinsight-fase-lineal', 'pixinsight-fase-no-lineal'],
+	'pixinsight-fase-lineal': ['pixinsight-fase-no-lineal', 'mascares-a-pixinsight'],
+	'pixinsight-fase-no-lineal': ['mascares-a-pixinsight', 'mapejant-sol-amb-pixinsight'],
+	'planificar-sessio-astronomica': ['iniciacio-astrofotografia', 'astrofotografia-multisessio'],
+	'snr-en-astrofotografia-amateur': ['fitxers-de-correccio', 'apilat-amb-pixinsight'],
+};
+
+export function relatedArticles(article: Article, articles: Article[], texts: Map<string, ArticleText>, lang: Lang) {
+	const preferred = suggestedReading[article.data.translationKey] ?? [];
+	const rank = (candidate: Article) => {
+		const index = preferred.indexOf(candidate.data.translationKey);
+		if (index !== -1) return index;
+		return preferred.length + (candidate.data.tema === article.data.tema ? 0 : 1);
+	};
+	return articles
+		.filter((candidate) => candidate.id !== article.id && textFor(texts, candidate, lang))
+		.sort((a, b) => rank(a) - rank(b) || b.data.fecha.getTime() - a.data.fecha.getTime())
+		.slice(0, 2);
+}

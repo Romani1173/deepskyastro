@@ -1,7 +1,8 @@
 ---
 import ResultExports from '../ResultExports.astro';
 import type { Lang } from '../../i18n';
-import { languageLinks, moonGuideHref, moonTitles, sessionPreparationHref, localeFor } from '../../i18n';
+import { moonGuideHref, moonTitles, sessionPreparationHref, localeFor } from '../../i18n';
+import { toolPageProps } from '../../lib/seo';
 import Layout from '../../layouts/Layout.astro';
 import SessionToolLink from '../SessionToolLink.astro';
 import ToolFeedbackDemo from '../ToolFeedbackDemo.astro';
@@ -44,7 +45,7 @@ const t = {
 const data = JSON.stringify({ ...t, locale: localeFor(lang), phases: moonPhaseText[lang] }).replace(/</g, '\\u003c');
 ---
 
-<Layout title={title} description={t.intro} lang={lang} languageLinks={languageLinks.moon(base)} focused>
+<Layout {...toolPageProps('moon', lang, base)} focused>
   <main class="planning" data-moon-root>
     <SessionToolLink lang={lang} href={sessionPreparationHref(lang, base)} />
     <header class="planning__header">

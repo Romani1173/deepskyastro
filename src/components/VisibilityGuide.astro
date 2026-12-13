@@ -1,6 +1,7 @@
 ---
 import type { Lang } from '../i18n';
-import { languageLinks, visibilityHref } from '../i18n';
+import { englishVisibilitySettings, visibilityHref } from '../i18n';
+import { toolPageProps } from '../lib/seo';
 import Layout from '../layouts/Layout.astro';
 
 interface Props { lang: Extract<Lang, 'ca' | 'es' | 'en'>; }
@@ -80,7 +81,7 @@ const content = {
 const t = content[lang];
 ---
 
-<Layout title={t.title} description={t.intro} lang={lang} languageLinks={languageLinks.visibilityGuide(base)} focused>
+<Layout {...toolPageProps('visibilityGuide', lang, base)} focused>
   <article class="visibility-guide">
     <a class="visibility-guide__back" href={visibilityHref(lang, base)}>← {t.back}</a>
     <header class="visibility-guide__hero">
@@ -91,6 +92,7 @@ const t = content[lang];
 
     <nav class="visibility-guide__index" aria-label={t.index}>
       <strong>{t.index}</strong>
+      {lang === 'en' && <small class="visibility-guide__settings">{englishVisibilitySettings}</small>}
       <ol>{t.sections.map((section, index) => <li><a href={`#${section.id}`}><span>{String(index + 1).padStart(2, '0')}</span>{section.title}</a></li>)}</ol>
     </nav>
 
@@ -132,6 +134,7 @@ const t = content[lang];
   .visibility-guide__intro { max-width: 48rem; margin: 1.25rem 0; color: var(--color-text); font-size: clamp(1rem, 2vw, 1.14rem); line-height: 1.7; }
   .visibility-guide__index { margin: 1.5rem 0 2.4rem; padding: 1rem; border: 1px solid var(--color-border); border-radius: .8rem; background: var(--color-surface); }
   .visibility-guide__index > strong { display: block; margin-bottom: .65rem; color: var(--color-muted); font-size: .72rem; letter-spacing: .06em; text-transform: uppercase; }
+  .visibility-guide__settings { display: block; margin-bottom: .65rem; line-height: 1.5; }
   .visibility-guide__index ol { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .3rem .8rem; margin: 0; padding: 0; list-style: none; }
   .visibility-guide__index a { display: flex; align-items: baseline; gap: .5rem; padding: .35rem .4rem; border-radius: .35rem; color: var(--color-text); font-size: .85rem; text-decoration: none; }
   .visibility-guide__index a:hover { background: rgba(67, 142, 160, .13); }
