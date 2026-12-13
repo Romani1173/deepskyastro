@@ -1,0 +1,201 @@
+---
+import type { Lang } from '../../i18n';
+import { languageLinks, localeFor, moonAnnualTitles, moonHref } from '../../i18n';
+import Layout from '../../layouts/Layout.astro';
+import '../../styles/planning.css';
+
+const { lang } = Astro.props as { lang: Lang };
+const base = import.meta.env.BASE_URL;
+const title = moonAnnualTitles[lang];
+const t = {
+  es: { back: 'Volver a Luna', year: 'Año ISO', axis: 'Semana ISO', week: 'Semana', date: 'noche del', below: 'Luna bajo el horizonte', free: 'sin Luna', night: 'Noche seleccionada', illumination: 'Iluminación (%)', minimum: 'Semana de mínima iluminación', altitude: 'Altura lunar (°)', intro: 'Iluminación y altura de la Luna a mitad de cada noche astronómica. La curva de altura se interrumpe cuando la Luna está bajo el horizonte.' },
+  ca: { back: 'Torna a la Lluna', year: 'Any ISO', axis: 'Setmana ISO', week: 'Setmana', date: 'nit del', below: 'Lluna sota l’horitzó', free: 'sense Lluna', night: 'Nit seleccionada', illumination: 'Il·luminació (%)', minimum: 'Setmana de mínima il·luminació', altitude: 'Altura lunar (°)', intro: 'Il·luminació i altura de la Lluna a mitjanit astronòmica. La corba d’altura s’interromp quan la Lluna és sota l’horitzó.' },
+  en: { back: 'Back to Moon', year: 'ISO year', axis: 'ISO week', week: 'Week', date: 'night of', below: 'Moon below the horizon', free: 'without moonlight', night: 'Selected night', illumination: 'Illumination (%)', minimum: 'Week of minimum illumination', altitude: 'Lunar altitude (°)', intro: 'Moon illumination and altitude halfway through each astronomical night. The altitude curve has gaps when the Moon is below the horizon.' },
+}[lang];
+const current = new Date().getUTCFullYear();
+const years = Array.from({ length: 11 }, (_, i) => current - 5 + i);
+---
+
+<Layout title={title} description={t.intro} lang={lang} languageLinks={languageLinks.moonAnnual(base)} focused>
+  <main class="planning">
+    <a class="planning-guide-link" data-detail-link href={moonHref(lang, base)}>← {t.back}</a>
+    <header class="planning__header">
+      <h1>{title}</h1>
+      <p>{t.intro}</p>
+    </header>
+    <section class="planning-panel annual-chart" id="dsa-luna-anual" data-locale={localeFor(lang)} data-copy={JSON.stringify(t)}>
+      <label>{t.year} <select data-year>{years.map(year => <option value={year} selected={year === current + 1}>{year}</option>)}</select></label>
+      <div class="annual-legend">
+        <span><i></i> {t.illumination}</span>
+        <span><i class="minimum"></i> {t.minimum}</span>
+        <span><i class="altitude"></i> {t.altitude}</span>
+      </div>
+      <svg role="img" aria-label={t.intro}></svg>
+      <label>{t.night}<input data-night type="range" min="0" value="0" /></label>
+      <p data-result aria-live="polite"></p>
+    </section>
+  </main>
+</Layout>
+
+<style>
+.annual-chart { display: grid; gap: .8rem; --annual-illumination: #78c7ff; --annual-altitude: #ffba68; }
+.annual-legend { display: flex; flex-wrap: wrap; gap: .45rem 1rem; font-size: .85rem; }
+.annual-legend i { display: inline-block; width: 1.3em; vertical-align: middle; border-top: 2px solid var(--annual-illumination); }
+.annual-legend .minimum { width: 7px; height: 7px; border: 0; border-radius: 50%; background: var(--annual-illumination); }
+.annual-legend .altitude { border-color: var(--annual-altitude); border-top-style: dashed; }
+.annual-chart svg { display: block; width: 100%; height: 306px; }
+.annual-chart svg :global(text) { fill: var(--color-muted); font-size: 12px; }
+.annual-chart input { display: block; width: 100%; accent-color: var(--annual-illumination); }
+.annual-chart p { margin: 0; font-variant-numeric: tabular-nums; }
+</style>
+
+<script>
+import { loadMoonLocation } from '../../lib/planning/session.mjs';
+import { analyzeMoonNight, isoWeekStart, isoWeeksInYear } from '../../lib/planning/engine.mjs';
+
+(() => {
+  const root = document.getElementById('dsa-luna-anual');
+  if (!root) return;
+  const copy = JSON.parse(root.dataset.copy!);
+  const svg = root.querySelector('svg')!;
+  const year = root.querySelector<HTMLSelectElement>('[data-year]')!;
+  const night = root.querySelector<HTMLInputElement>('[data-night]')!;
+  const result = root.querySelector('[data-result]')!;
+  const formatDate = new Intl.DateTimeFormat(root.dataset.locale,{dateStyle:'medium',timeZone:'UTC'});
+  const format = new Intl.NumberFormat(root.dataset.locale,{maximumFractionDigits:1});
+  const blue = 'var(--annual-illumination)';
+  const orange = 'var(--annual-altitude)';
+  const grid = 'rgb(128 145 171 / .28)';
+  type Night = [string, number, number, number];
+  const site = loadMoonLocation();
+  const cache = new Map<number, Night[]>();
+  function rowsForYear(): Night[] {
+    const selected = Number(year.value);
+    const cached = cache.get(selected);
+    if (cached) return cached;
+    const start = isoWeekStart(selected, 1).getTime();
+    const rows = Array.from({ length: isoWeeksInYear(selected) * 7 }, (_, index): Night => {
+      const date = new Date(start + index * 86_400_000).toISOString().slice(0, 10);
+      const { samples, moonFreeMinutes } = analyzeMoonNight({ nightDateUtc: date, location: site });
+      const dark = samples.filter(sample => sample.isAstronomicalNight);
+      const sample = dark[Math.floor(dark.length / 2)] ?? samples[Math.floor(samples.length / 2)];
+      return [date, sample.moonIlluminationFraction, sample.moonAltitudeDeg, Math.round(moonFreeMinutes)];
+    });
+    cache.set(selected, rows);
+    return rows;
+  }
+  function node(tag, attrs, value) {
+    const element = document.createElementNS('http://www.w3.org/2000/svg',tag);
+    for(const [key,val] of Object.entries(attrs)) element.setAttribute(key,String(val));
+    if(value !== undefined) element.textContent = String(value);
+    svg.append(element);
+    return element;
+  }
+  let cursor, dotI, dotA, x, yi, ya, geometry;
+  function select(index) {
+    const rows = rowsForYear();
+    const i = Math.max(0,Math.min(rows.length-1,Number(index)));
+    const [date,frac,alt,minutes] = rows[i];
+    night.value = String(i);
+    detailLink.search = '?date=' + date;
+    const label = formatDate.format(new Date(date+'T12:00:00Z'));
+    const heightLabel = alt < 0 ? copy.below : format.format(alt)+'°';
+    const readout = copy.week+' '+(Math.floor(i/7)+1)+' · '+copy.date+' '+label+' · '+format.format(frac*100)+' % · '+heightLabel+' · '+Math.floor(minutes/60)+' h '+(minutes%60)+' min '+copy.free;
+    result.textContent = readout;
+    night.setAttribute('aria-valuetext',readout);
+    cursor.setAttribute('x1',String(x(i))); cursor.setAttribute('x2',String(x(i)));
+    dotI.setAttribute('cx',String(x(i))); dotI.setAttribute('cy',String(yi(frac)));
+    dotA.setAttribute('visibility',alt < 0 ? 'hidden' : 'visible');
+    dotA.setAttribute('cx',String(x(i))); dotA.setAttribute('cy',String(ya(Math.max(0,alt))));
+  }
+  function draw() {
+    const rows = rowsForYear();
+    const width = Math.max(240,Math.round(svg.getBoundingClientRect().width));
+    const left=34,right=width-35,top=15,bottom=236;
+    geometry = {left,right,width};
+    svg.setAttribute('viewBox','0 0 '+width+' 306');
+    svg.replaceChildren();
+    night.max=String(rows.length-1);
+    x = i => left+(right-left)*i/(rows.length-1);
+    yi = v => bottom-(bottom-top)*v;
+    ya = v => yi(v/90);
+    const line = (x1,y1,x2,y2,stroke=grid,attrs={})=>node('line',{x1,y1,x2,y2,stroke,...attrs});
+    const label = (x,y,text,anchor)=>node('text',{x,y,'text-anchor':anchor},text);
+    for(const frac of [0,.25,.5,.75,1]) {
+      const y=yi(frac);
+      label(left-5,y+4,Math.round(frac*100)+'%','end');
+    }
+    for(const altitude of [0,30,45,60,90]) {
+      const y=ya(altitude);
+      line(left,y,right,y,altitude===0?'var(--color-muted)':grid,altitude===0?{'stroke-dasharray':'4 4'}:{});
+      label(right+5,y+4,altitude+'°','start');
+    }
+    const last=rows.length/7;
+    const step = width >= 600 ? 2 : width >= 420 ? 3 : 5;
+    const ticks = [1];
+    for(let week=step;week<=last-step/2;week+=step) {
+      if(x((week-1)*7)-x((ticks[ticks.length-1]-1)*7)>=20) ticks.push(week);
+    }
+    if(x((last-1)*7)-x((ticks[ticks.length-1]-1)*7)<20) ticks.pop();
+    ticks.push(last);
+    for(const week of ticks){
+      const px=x((week-1)*7);
+      line(px,bottom,px,bottom+5);
+      label(px,bottom+20,week,'middle');
+    }
+    label(width/2,301,copy.axis,'middle');
+    const point = (index,y) => x(index).toFixed(2)+','+y.toFixed(2);
+    node('polyline',{points:rows.map((row,i)=>point(i,yi(row[1]))).join(' '),fill:'none',stroke:blue,'stroke-width':1.7});
+    const altitudePaths=[];
+    rows.forEach(([, ,current],i)=>{
+      const previous=i>0?rows[i-1][2]:null;
+      if(previous !== null && (previous<0)!==(current<0)){
+        const crossing=i-1+previous/(previous-current);
+        altitudePaths.push((current<0?'L':'M')+point(crossing,bottom));
+      }
+      if(current>=0) altitudePaths.push((previous===null?'M':'L')+point(i,ya(current)));
+    });
+    node('path',{d:altitudePaths.join(' '),fill:'none',stroke:orange,'stroke-width':1.7,'stroke-dasharray':'4 2'});
+    rows.forEach(([date,frac],i)=>{
+      if(i===0||i===rows.length-1||frac>=rows[i-1][1]||frac>rows[i+1][1]) return;
+      const week=Math.floor(i/7)+1;
+      const detail=copy.week+' '+week+' · '+copy.date+' '+formatDate.format(new Date(date+'T12:00:00Z'))+' · '+format.format(frac*100)+' %';
+      const marker = node('circle',{cx:x(i),cy:yi(frac),r:3,fill:blue});
+      const title = document.createElementNS(svg.namespaceURI, 'title');
+      title.textContent = detail;
+      marker.append(title);
+      line(x(i),bottom+23,x(i),bottom+27,blue);
+      label(x(i),bottom+42,week,'middle');
+    });
+    cursor=line(left,top,left,bottom,'var(--color-text)',{'stroke-opacity':.55});
+    dotI=node('circle',{r:3.5,fill:blue});
+    dotA=node('circle',{r:3.5,fill:orange});
+    select(night.value);
+  }
+  year.addEventListener('change',()=>{ night.value='0'; draw(); });
+  night.addEventListener('input',()=>select(night.value));
+  svg.addEventListener('click',event=>{
+    const rect=svg.getBoundingClientRect();
+    const plotX=(event.clientX-rect.left)*geometry.width/rect.width;
+    select(Math.round((plotX-geometry.left)/(geometry.right-geometry.left)*(rowsForYear().length-1)));
+  });
+  const detailLink = document.querySelector<HTMLAnchorElement>('[data-detail-link]')!;
+  const requested = new URLSearchParams(window.location.search).get('date') ?? '';
+  const day = new Date(requested + 'T00:00:00Z');
+  if (requested >= '1900-01-15' && requested <= '2099-12-15' &&
+      Number.isFinite(day.getTime()) && day.toISOString().slice(0, 10) === requested) {
+    // ISO years follow the Thursday of each week.
+    day.setUTCDate(day.getUTCDate() + 3 - ((day.getUTCDay() + 6) % 7));
+    const isoYear = String(day.getUTCFullYear());
+    if (!Array.from(year.options).some(option => option.value === isoYear)) {
+      year.add(new Option(isoYear, isoYear), isoYear < year.options[0].value ? 0 : null);
+    }
+    year.value = isoYear;
+    const rows = rowsForYear();
+    night.max = String(rows.length - 1);
+    night.value = String(rows.findIndex(row => row[0] === requested));
+  }
+  new ResizeObserver(draw).observe(svg);
+  draw();
+})();
+</script>

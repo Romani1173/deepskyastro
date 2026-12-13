@@ -1,7 +1,7 @@
 ---
 import ResultExports from '../ResultExports.astro';
 import type { Lang } from '../../i18n';
-import { moonGuideHref, moonTitles, sessionPreparationHref, localeFor } from '../../i18n';
+import { moonAnnualHref, moonAnnualTitles, moonGuideHref, moonTitles, sessionPreparationHref, localeFor } from '../../i18n';
 import { toolPageProps } from '../../lib/seo';
 import Layout from '../../layouts/Layout.astro';
 import SessionToolLink from '../SessionToolLink.astro';
@@ -51,10 +51,16 @@ const data = JSON.stringify({ ...t, locale: localeFor(lang), phases: moonPhaseTe
     <header class="planning__header">
       <h1>{title}</h1>
       <p>{t.intro}</p>
-      <a class="planning-guide-link moon-guide-link" href={moonGuideHref(lang, base)}>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 5.5c3.2-.8 5.9-.3 8.5 1.6v12c-2.6-1.9-5.3-2.4-8.5-1.6zM20.5 5.5c-3.2-.8-5.9-.3-8.5 1.6v12c2.6-1.9 5.3-2.4 8.5-1.6z" /></svg>
-        <span>{guide}</span>
-      </a>
+      <div class="moon-header-links">
+        <a class="planning-guide-link moon-guide-link" data-annual-link href={moonAnnualHref(lang, base)}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v16h18M5 15l4-5 4 3 6-7" /></svg>
+          <span>{moonAnnualTitles[lang]}</span>
+        </a>
+        <a class="planning-guide-link moon-guide-link" href={moonGuideHref(lang, base)}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 5.5c3.2-.8 5.9-.3 8.5 1.6v12c-2.6-1.9-5.3-2.4-8.5-1.6zM20.5 5.5c-3.2-.8-5.9-.3-8.5 1.6v12c2.6-1.9 5.3-2.4 8.5-1.6z" /></svg>
+          <span>{guide}</span>
+        </a>
+      </div>
     </header>
     <form class="planning-controls">
       <fieldset class="planning-panel">
@@ -123,7 +129,7 @@ const data = JSON.stringify({ ...t, locale: localeFor(lang), phases: moonPhaseTe
   import { bindResultExports } from '../../lib/result-exports';
   import { analyzeMoonNight, OBJECT_LIMIT_DEG } from '../../lib/planning/engine.mjs';
   import { locationPresets } from '../../lib/planning/location-presets';
-  import { loadPlanningSession } from '../../lib/planning/session.mjs';
+  import { loadMoonLocation, saveMoonLocation } from '../../lib/planning/session.mjs';
   import { moonPhaseIcons, moonPhaseIndex } from '../../lib/planning/moon-phases';
   import { renderNightChart } from '../../lib/planning/night-chart';
 
@@ -147,9 +153,9 @@ const data = JSON.stringify({ ...t, locale: localeFor(lang), phases: moonPhaseTe
     latitudeDeg: input('latitude').valueAsNumber, longitudeDeg: input('longitude').valueAsNumber,
   });
   const reference = input('anchor');
-  const saved = loadPlanningSession(localStorage);
-  input('latitude').value = String(saved.location.latitudeDeg);
-  input('longitude').value = String(saved.location.longitudeDeg);
+  const saved = loadMoonLocation();
+  input('latitude').value = String(saved.latitudeDeg);
+  input('longitude').value = String(saved.longitudeDeg);
   const preset = form.elements.namedItem('locationName') as HTMLSelectElement;
   const presets = Object.values(locationPresets);
   const matchPreset = () => {
@@ -161,10 +167,14 @@ const data = JSON.stringify({ ...t, locale: localeFor(lang), phases: moonPhaseTe
     if (!place) return;
     input('latitude').value = String(place.latitudeDeg);
     input('longitude').value = String(place.longitudeDeg);
+    saveMoonLocation(locationFromForm());
   };
   matchPreset();
   preset.addEventListener('change', applyPreset);
-  ['latitude', 'longitude'].forEach((name) => input(name).addEventListener('input', matchPreset));
+  ['latitude', 'longitude'].forEach((name) => input(name).addEventListener('input', () => {
+    matchPreset();
+    saveMoonLocation(locationFromForm());
+  }));
   root.querySelectorAll<HTMLButtonElement>('[data-location-step]').forEach((button) => {
     button.addEventListener('click', () => {
       const index = preset.selectedIndex - 1;
@@ -174,7 +184,9 @@ const data = JSON.stringify({ ...t, locale: localeFor(lang), phases: moonPhaseTe
       applyPreset();
     });
   });
-  reference.value = dateKey(new Date());
+  const annualLink = root.querySelector<HTMLAnchorElement>('[data-annual-link]')!;
+  reference.value = new URLSearchParams(window.location.search).get('date') ?? '';
+  if (!reference.value || !reference.validity.valid) reference.value = dateKey(new Date());
   let selectedDate = reference.value;
   let selectedWeek = monday(selectedDate);
   let location = locationFromForm();
@@ -190,6 +202,7 @@ const data = JSON.stringify({ ...t, locale: localeFor(lang), phases: moonPhaseTe
   };
   function selectNight(date: string) {
     selectedDate = date;
+    annualLink.search = '?date=' + date;
     selectedWeek = monday(date);
     weeks.querySelectorAll<HTMLButtonElement>('[data-date], [data-week]').forEach((button) => {
       button.setAttribute('aria-pressed', String(button.dataset.date === selectedDate || button.dataset.week === selectedWeek));
@@ -220,9 +233,13 @@ const data = JSON.stringify({ ...t, locale: localeFor(lang), phases: moonPhaseTe
     });
   }
 
+  let renderedAnchor = reference.value;
   function renderPeriod() {
+    const target = reference.value === renderedAnchor ? selectedDate : reference.value;
+    renderedAnchor = reference.value;
     const start = monday(reference.value);
     location = locationFromForm();
+    saveMoonLocation(location);
     weeks.replaceChildren();
     for (let relativeWeek = -2; relativeWeek <= 2; relativeWeek++) {
       const firstDate = shift(start, relativeWeek * 7);
@@ -255,7 +272,7 @@ const data = JSON.stringify({ ...t, locale: localeFor(lang), phases: moonPhaseTe
       group.append(days);
       weeks.append(group);
     }
-    selectNight(reference.value);
+    selectNight(target);
     const centralWeek = weeks.children[2] as HTMLElement;
     weeks.scrollLeft = centralWeek.offsetLeft - weeks.offsetLeft + (centralWeek.offsetWidth - weeks.clientWidth) / 2;
   }
@@ -296,6 +313,8 @@ const data = JSON.stringify({ ...t, locale: localeFor(lang), phases: moonPhaseTe
   .moon-date input::-webkit-calendar-picker-indicator { position: absolute; right: 0; inset-block: 0; width: 2.55rem; height: auto; opacity: 0; cursor: pointer; }
   [data-moon-root] .planning-night-phase [data-planning-moon-phase-icon] { font-size: clamp(2.7rem, 5vw, 3.5rem); }
   [data-moon-root] .planning-night-phase small { font-size: clamp(1.3rem, 3.2vw, 2rem); }
+  .moon-header-links { display: flex; flex-wrap: wrap; gap: .55rem; margin-top: .65rem; }
+  .moon-header-links .moon-guide-link { margin: 0; }
   [data-moon-root] :is(.moon-update, .moon-guide-link) {
     margin: .75rem 0 0 auto;
     cursor: pointer;

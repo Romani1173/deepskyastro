@@ -94,6 +94,8 @@ export const equipmentHref = (lang: Lang, base = '/') => lang === 'ca' ? pageHre
 export const articlesHref = (lang: Lang, base = '/') => lang === 'ca' ? pageHref('articles', base) : pageHref(`${lang}/${lang === 'en' ? 'articles' : 'articulos'}`, base);
 export const visibilityHref = (lang: Lang, base = '/') => lang === 'ca' ? pageHref('visibilitat', base) : pageHref(`${lang}/${lang === 'en' ? 'visibility' : 'visibilidad'}`, base);
 export const moonHref = (lang: Lang, base = '/') => pageHref({ ca: 'lluna', es: 'es/luna', en: 'en/moon' }[lang], base);
+export const moonAnnualTitles = { ca: 'Vista anual de la Lluna', es: 'Vista anual de la Luna', en: 'Annual Moon view' };
+export const moonAnnualHref = (lang: Lang, base = '/') => `${moonHref(lang, base)}${lang === 'en' ? 'annual' : 'anual'}/`;
 export const moonGuideHref = (lang: Lang, base = '/') => `${moonHref(lang, base)}${lang === 'en' ? 'guide' : 'guia'}/`;
 export const moonTitles = { ca: 'Lluna', es: 'Luna', en: 'Moon' };
 export const planningHref = (lang: Lang, base = '/') => lang === 'ca' ? pageHref('planificacio', base) : pageHref(`${lang}/${lang === 'en' ? 'planning' : 'planificacion'}`, base);
@@ -136,6 +138,7 @@ export const languageLinks = {
 	articles: (base = '/') => ({ ca: articlesHref('ca', base), es: articlesHref('es', base), en: articlesHref('en', base) }),
 	visibility: (base = '/') => ({ ca: visibilityHref('ca', base), es: visibilityHref('es', base), en: visibilityHref('en', base) }),
 	moon: (base = '/') => ({ ca: moonHref('ca', base), es: moonHref('es', base), en: moonHref('en', base) }),
+	moonAnnual: (base = '/') => ({ ca: moonAnnualHref('ca', base), es: moonAnnualHref('es', base), en: moonAnnualHref('en', base) }),
 	moonGuide: (base = '/') => ({ ca: moonGuideHref('ca', base), es: moonGuideHref('es', base), en: moonGuideHref('en', base) }),
 	planning: (base = '/') => ({ ca: planningHref('ca', base), es: planningHref('es', base), en: planningHref('en', base) }),
 	captureSequencer: (base = '/') => ({ ca: captureSequencerHref('ca', base), es: captureSequencerHref('es', base), en: captureSequencerHref('en', base) }),

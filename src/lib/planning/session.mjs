@@ -18,3 +18,21 @@ export function savePlanningSession(storage, state) {
   if (!validLocation(state.location)) throw new RangeError('Invalid planning location');
   storage.setItem(PLANNING_SESSION_KEY, JSON.stringify({ ...state, version: 1 }));
 }
+
+// Keep the Moon's observing site within this tab, independent of other tools.
+const MOON_LOCATION_KEY = 'deepskyastro:moon-location:v1';
+
+export function loadMoonLocation() {
+  try {
+    const site = JSON.parse(sessionStorage.getItem(MOON_LOCATION_KEY) ?? 'null');
+    if (validLocation(site)) return site;
+  } catch {}
+  return loadPlanningSession(localStorage).location;
+}
+
+export function saveMoonLocation(site) {
+  if (!validLocation(site)) return;
+  try {
+    sessionStorage.setItem(MOON_LOCATION_KEY, JSON.stringify(site));
+  } catch {}
+}
