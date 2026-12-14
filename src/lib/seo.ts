@@ -57,14 +57,14 @@ export const publicUrl = (path: string, base = '/') => {
 
 export const author = { '@type': 'Person', name: 'Juan José Romero', url: `${PRODUCTION_SITE}/` } as const;
 
-/** Licencia de las fotografías (elegida por el autor el 2026-11-19). */
+/** Licencia de las fotografías (actualizada el 2026-12-14). */
 export const IMAGE_LICENSE = {
-	name: 'CC BY-NC 4.0',
-	url: 'https://creativecommons.org/licenses/by-nc/4.0/',
+	name: 'CC BY-NC-ND 4.0',
+	url: 'https://creativecommons.org/licenses/by-nc-nd/4.0/',
 	legalCode: {
-		ca: 'https://creativecommons.org/licenses/by-nc/4.0/deed.ca',
-		es: 'https://creativecommons.org/licenses/by-nc/4.0/deed.es',
-		en: 'https://creativecommons.org/licenses/by-nc/4.0/deed.en',
+		ca: 'https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ca',
+		es: 'https://creativecommons.org/licenses/by-nc-nd/4.0/deed.es',
+		en: 'https://creativecommons.org/licenses/by-nc-nd/4.0/deed.en',
 	},
 } as const;
 
