@@ -14,6 +14,8 @@ export function constellationName(value: string, _lang: Lang) {
 export function technicalValue(value: string, lang: Lang) {
 	if (lang === 'ca') return value;
 	if (!value.trim()) return 'N/A';
+	if (value.endsWith('(Tarragona, Catalunya, Espanya)'))
+		return value.replace('Catalunya, Espanya', lang === 'es' ? 'Cataluña, España' : 'Catalonia, Spain');
 	if (value === 'No especificat') return lang === 'es' ? 'No especificado' : 'Not specified';
 
 	if (lang === 'es') {
