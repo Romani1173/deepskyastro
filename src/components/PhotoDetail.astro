@@ -94,7 +94,7 @@ const structuredData = { '@context': 'https://schema.org', '@graph': [imageObjec
 		</div>
 		<p class="photo-detail__summary">{text.caracteristiques}</p>
 		{foto.data.objecte_astronomic && <nav class="photo-detail__actions" aria-label={lang === 'ca' ? 'Eines per a aquest objecte' : lang === 'es' ? 'Herramientas para este objeto' : 'Tools for this object'}>
-			{foto.data.visibilitat && <a class="annual-visibility__detail-link" data-detailed-visibility href={`${visibilityHref(lang, base)}?object=${encodeURIComponent(foto.data.objecte_astronomic)}&chart=annual&from=photo`}><SiteMapIcon name="visibility" size="sm" />{t.detailedVisibility} <span aria-hidden="true">→</span></a>}
+			{foto.data.visibilitat && <a class="annual-visibility__detail-link" data-detailed-visibility href={`${visibilityHref(lang, base)}?object=${encodeURIComponent(foto.data.objecte_astronomic)}&chart=annual&from=photo&returnTo=${encodeURIComponent(photoHref(lang, foto.id, base))}`}><SiteMapIcon name="visibility" size="sm" />{t.detailedVisibility} <span aria-hidden="true">→</span></a>}
 			<a class="annual-visibility__detail-link annual-visibility__detail-link--planning" href={`${planningHref(lang, base)}?object=${encodeURIComponent(foto.data.objecte_astronomic)}&from=photo`}><SiteMapIcon name="planning" size="sm" />{t.planFromLocation} <span aria-hidden="true">→</span></a>
 		</nav>}
 		{PhotoNoteContent && <details class="photo-notebook">
@@ -162,6 +162,7 @@ const structuredData = { '@context': 'https://schema.org', '@graph': [imageObjec
 	const detailedVisibilityLink = document.querySelector<HTMLAnchorElement>('[data-detailed-visibility]');
 	if (detailedVisibilityLink) {
 		const detailedUrl = new URL(detailedVisibilityLink.href);
+		detailedUrl.searchParams.set('returnTo', `${window.location.pathname}${window.location.search}${window.location.hash}`);
 		for (const key of visibilityContextKeys) {
 			const value = photoParams.get(key);
 			if (value) detailedUrl.searchParams.set(key, value);

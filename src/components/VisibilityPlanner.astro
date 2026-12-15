@@ -723,7 +723,9 @@ const weekParts = (week: number) => {
     const y = (altitude) => top + (90 - Math.max(-60, Math.min(90, altitude))) * (height - top - bottom) / 150;
     const points = values.map((altitude, index) => `${x(index).toFixed(1)},${y(altitude).toFixed(1)}`).join(' ');
     const gridLines = [-60, -30, 0, 30, 60, 90].map((altitude) => `<g><line x1="${left}" y1="${y(altitude)}" x2="${width-right}" y2="${y(altitude)}"/><text x="${left-9}" y="${y(altitude)+4}" text-anchor="end">${altitude}°</text></g>`).join('');
-    const weekLabels = [1, 13, 26, 39, values.length].map((week) => `<text x="${x(week-1)}" y="${height-14}" text-anchor="middle">${week}</text>`).join('');
+    const weekTicks = Array.from({ length: Math.ceil(values.length / 4) }, (_, index) => 1 + index * 4);
+    const labelledWeeks = [...new Set([...weekTicks, values.length])];
+    const weekLabels = labelledWeeks.map((week) => `<text x="${x(week-1)}" y="${height-14}" text-anchor="middle">${week}</text>`).join('');
     title.textContent = source.dataset.objectName;
     const compactWeek = { ca: 'Setmana', es: 'Semana', en: 'Week' }[lang];
     weekLabel.textContent = `${compactWeek} ${selected + 1}/${selectedYear} · 00:00 UTC · ${values[selected].toLocaleString(locale)}°`;
@@ -910,11 +912,22 @@ const weekParts = (week: number) => {
   }
   if (requestedObjectSource && new URL(window.location.href).searchParams.get('from') === 'photo') {
     chartDialog?.addEventListener('close', () => {
+      const params = new URL(window.location.href).searchParams;
+      const returnPath = params.get('returnTo') || document.referrer;
+      if (returnPath) {
+        const returnUrl = new URL(returnPath, window.location.origin);
+        if (returnUrl.origin === window.location.origin && returnUrl.pathname !== window.location.pathname) {
+          if (document.referrer === returnUrl.href && window.history.length > 1) window.history.back();
+          else window.location.assign(returnUrl.href);
+          return;
+        }
+      }
       revealCard(requestedObjectSource);
       const cleanUrl = new URL(window.location.href);
       cleanUrl.searchParams.delete('object');
       cleanUrl.searchParams.delete('chart');
       cleanUrl.searchParams.delete('from');
+      cleanUrl.searchParams.delete('returnTo');
       window.history.replaceState(null, '', cleanUrl);
     }, { once: true });
   }
