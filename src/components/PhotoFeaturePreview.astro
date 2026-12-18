@@ -10,27 +10,84 @@ const t = copy[lang];
 <dialog class="image-lightbox image-lightbox--additional feature-preview" aria-label={t.featurePreview}>
 	<div class="image-lightbox__stage">
 		<button class="image-lightbox__close feature-preview__close" type="button" aria-label={t.closeImage}>×</button>
+		<button class="image-lightbox__nav image-lightbox__nav--previous" type="button" aria-label={t.previousImage} hidden>‹</button>
 		<img alt="" />
+		<button class="image-lightbox__nav image-lightbox__nav--next" type="button" aria-label={t.nextImage} hidden>›</button>
 	</div>
 	<div class="image-lightbox__meta">
-		<strong></strong>
+		<div><strong></strong><p class="feature-preview__description" hidden></p></div>
+		<span class="feature-preview__counter" style="margin-left: auto" hidden></span>
 	</div>
 </dialog>
 
 <script>
+	interface PreviewImage { src: string; alt: string; title: string; description?: string; }
 	const preview = document.querySelector<HTMLDialogElement>('.feature-preview');
 	const previewImage = preview?.querySelector<HTMLImageElement>('img');
 	const previewTitle = preview?.querySelector<HTMLElement>('.image-lightbox__meta strong');
+	const description = preview?.querySelector<HTMLElement>('.feature-preview__description');
+	const counter = preview?.querySelector<HTMLElement>('.feature-preview__counter');
+	const previous = preview?.querySelector<HTMLButtonElement>('.image-lightbox__nav--previous');
+	const next = preview?.querySelector<HTMLButtonElement>('.image-lightbox__nav--next');
+	const stage = preview?.querySelector<HTMLElement>('.image-lightbox__stage');
 	const previewClose = preview?.querySelector<HTMLButtonElement>('.feature-preview__close');
+	let images: PreviewImage[] = [];
+	let index = 0;
+	const display = () => {
+		const image = images[index];
+		if (!image || !previewImage) return;
+		previewImage.src = image.src;
+		previewImage.alt = image.alt;
+		if (previewTitle) previewTitle.textContent = image.title;
+		if (description) {
+			description.textContent = image.description ?? '';
+			description.hidden = !image.description;
+		}
+		const multiple = images.length > 1;
+		if (previous) previous.hidden = !multiple;
+		if (next) next.hidden = !multiple;
+		if (counter) {
+			counter.textContent = `${index + 1} / ${images.length}`;
+			counter.hidden = !multiple;
+		}
+	};
+	const navigate = (step: number) => {
+		if (images.length < 2) return;
+		index = (index + step + images.length) % images.length;
+		display();
+	};
 	document.querySelectorAll<HTMLButtonElement>('[data-feature-preview]').forEach((button) => {
 		button.addEventListener('click', () => {
 			if (!preview || !previewImage) return;
-			previewImage.src = button.dataset.previewSrc ?? '';
-			previewImage.alt = button.dataset.previewAlt ?? '';
-			if (previewTitle) previewTitle.textContent = button.dataset.previewTitle ?? '';
+			images = button.dataset.previewImages ? JSON.parse(button.dataset.previewImages) : [{
+				src: button.dataset.previewSrc ?? '',
+				alt: button.dataset.previewAlt ?? '',
+				title: button.dataset.previewTitle ?? '',
+			}];
+			index = 0;
+			display();
 			preview.showModal();
 		});
 	});
+	previous?.addEventListener('click', () => navigate(-1));
+	next?.addEventListener('click', () => navigate(1));
 	previewClose?.addEventListener('click', () => preview?.close());
 	preview?.addEventListener('click', (event) => { if (event.target === preview) preview.close(); });
+	document.addEventListener('keydown', (event) => {
+		if (!preview?.open || images.length < 2) return;
+		if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+			event.preventDefault();
+			navigate(event.key === 'ArrowLeft' ? -1 : 1);
+		}
+	});
+	let startX = 0, startY = 0;
+	stage?.addEventListener('touchstart', (event) => {
+		startX = event.changedTouches[0].clientX;
+		startY = event.changedTouches[0].clientY;
+	}, { passive: true });
+	stage?.addEventListener('touchend', (event) => {
+		const dx = event.changedTouches[0].clientX - startX;
+		const dy = event.changedTouches[0].clientY - startY;
+		if (Math.abs(dx) >= 50 && Math.abs(dx) > Math.abs(dy)) navigate(dx < 0 ? 1 : -1);
+	}, { passive: true });
 </script>
