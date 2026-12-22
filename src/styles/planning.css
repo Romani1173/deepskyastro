@@ -140,6 +140,29 @@
 .planning-night-phase [data-planning-moon-phase-icon] { min-width: 2.7rem; font-size: 2.7rem; line-height: 1; text-align: center; }
 .planning-night-phase small { padding-left: .15rem; color: var(--planning-gold); font: 700 .72rem var(--font-technical); }
 .planning-section-heading--night .planning-moon-guide { margin: 0; }
+[data-night-detail] .planning-section-heading--night { align-items: center; justify-content: flex-start; gap: .3rem 1rem; margin-bottom: .45rem; }
+[data-night-detail] .planning-section-heading--night h2 { flex: 0 0 auto; }
+[data-night-detail] .planning-section-heading--night + p { margin: .45rem 0; }
+[data-night-detail] .planning-night-lunar { display: flex; flex: 1 1 auto; flex-wrap: wrap; align-items: center; gap: .35rem .85rem; min-width: 0; margin: 0; }
+[data-night-detail] .planning-night-phase { font-size: 1rem; }
+[data-night-detail] [data-planning-moon-phase-icon] { min-width: 0; font-size: 1.8rem; }
+[data-night-detail] .planning-night-phase small { font-size: .9rem; }
+[data-night-detail] .planning-moon-guide { width: auto; }
+[data-night-detail] .planning-moon-guide[open] { width: min(100%, 39rem); }
+[data-night-detail] .planning-moon-guide summary { margin-left: 0; font-size: .9rem; }
+[data-night-detail] .planning-moon-guide__content { font-size: .9rem; }
+@media (min-width: 760px) {
+  [data-night-detail] .planning-section-heading--night {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "target lunar" "detail lunar";
+  }
+  [data-night-detail] [data-night-date] { grid-area: target; }
+  [data-night-detail] .planning-section-heading--night h2 { grid-area: detail; }
+  [data-night-detail] .planning-night-lunar { grid-area: lunar; display: grid; align-self: start; gap: .3rem; }
+  [data-night-detail] .planning-moon-guide[open] { width: min(39rem, 46vw); }
+  [data-night-detail] .planning-moon-guide summary { margin-left: auto; }
+}
 .planning-table-wrap { overflow-x: auto; border: 1px solid var(--color-border); border-radius: .85rem; }
 .planning-table { width: 100%; min-width: 1160px; border-collapse: separate; border-spacing: 0; background: rgba(8, 11, 18, .7); font-size: .79rem; }
 .planning-table th, .planning-table td { padding: .72rem .6rem; border-bottom: 1px solid rgba(43, 56, 80, .65); text-align: left; vertical-align: top; }

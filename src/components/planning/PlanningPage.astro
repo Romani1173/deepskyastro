@@ -247,7 +247,7 @@ const clientData = JSON.stringify({ lang, texts: { ...t, ...apparentSizeText, fr
 
       <section class="planning-night" data-night-detail>
         <div class="planning-section-heading planning-section-heading--night">
-          <p data-night-date>UTC</p><h2>{t.detail}</h2><div class="planning-night-lunar"><strong class="planning-night-phase" data-planning-moon-phase><span data-planning-moon-phase-icon aria-hidden="true"></span><span data-planning-moon-phase-label></span><small data-planning-moon-phase-percent></small></strong>
+          <p data-night-date></p><h2>{t.detail}</h2><div class="planning-night-lunar"><strong class="planning-night-phase" data-planning-moon-phase><span data-planning-moon-phase-icon aria-hidden="true"></span><span data-planning-moon-phase-label></span><small data-planning-moon-phase-percent></small></strong>
           <details class="planning-moon-guide">
             <summary><span aria-hidden="true">☾</span>{moonGuide.title}</summary>
             <div class="planning-moon-guide__content">
@@ -1225,7 +1225,7 @@ const clientData = JSON.stringify({ lang, texts: { ...t, ...apparentSizeText, fr
   };
   const selectNight = (date?: string) => {
     selectedNight = analysis?.nights.find((night: any) => night.nightDateUtc === date) ?? analysis?.nights[0];
-    root.querySelector<HTMLElement>('[data-night-date]')!.textContent = `${selectedNight.nightDateUtc} · UTC`;
+    root.querySelector<HTMLElement>('[data-night-date]')!.textContent = `${analysis.object.displayName} · ${selectedNight.nightDateUtc}`;
     root.querySelector<HTMLElement>('[data-night-total]')!.textContent = minutes(selectedNight.astronomicalNightMinutes);
     root.querySelector<HTMLElement>('[data-night-moon-free]')!.textContent = minutes(selectedNight.moonFreeMinutes);
     const crossings = root.querySelector<HTMLElement>('[data-meridian-crossings]')!;
