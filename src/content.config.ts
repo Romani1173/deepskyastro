@@ -77,6 +77,7 @@ const fotos = defineCollection({
             lloc: z.string(),
             // 4. Convierte tu fecha ISO automáticamente para poder ordenarlas
             data: z.coerce.date(),
+            reprocessat: z.boolean().optional(),
             bortle: z.string(),
             sessions: z.array(z.object({
                 inici: z.coerce.date(),
