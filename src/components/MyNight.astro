@@ -137,13 +137,13 @@ const clientData = JSON.stringify({ lang, texts: { ...t, explanation: explanatio
               <label><span>{t.month}</span><output class="my-night__period-value" data-month></output></label>
               <label><span>{t.threshold}</span><span class="my-night__threshold"><input type="number" min="0" max="90" step="5" value="30" data-altitude-threshold /><b>°</b></span></label>
             </div>
-            <label class="my-night__selected-day"><span>{t.selectedDay}</span><span class="my-night__stepper my-night__stepper--day"><button type="button" data-day-step="-1" aria-label={t.previousDay}>‹</button><output data-selected-day></output><button type="button" data-day-step="1" aria-label={t.nextDay}>›</button></span></label>
+            <label class="my-night__selected-day"><span>{t.selectedDay} (UTC)</span><span class="my-night__stepper my-night__stepper--day"><button type="button" data-day-step="-1" aria-label={t.previousDay}>‹</button><output data-selected-day></output><button type="button" data-day-step="1" aria-label={t.nextDay}>›</button></span></label>
             <div class="my-night__week-strip">
               <div data-night-days></div>
             </div>
           </div>
-          <label><span class="my-night__field-title">{t.ready}<button class="my-night__info" type="button" aria-label={t.readyHelp} data-tooltip={t.readyHelp}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 10.5v6M12 7.5h.01" /></svg></button></span><input type="time" value="21:30" data-ready /></label>
-          <label><span class="my-night__field-title">{t.finish}<button class="my-night__info" type="button" aria-label={t.finishHelp} data-tooltip={t.finishHelp}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 10.5v6M12 7.5h.01" /></svg></button></span><input type="time" value="03:00" data-finish /></label>
+          <label><span class="my-night__field-title">{t.ready} (UTC)<button class="my-night__info" type="button" aria-label={t.readyHelp} data-tooltip={t.readyHelp}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 10.5v6M12 7.5h.01" /></svg></button></span><input type="time" value="21:30" data-ready /></label>
+          <label><span class="my-night__field-title">{t.finish} (UTC)<button class="my-night__info" type="button" aria-label={t.finishHelp} data-tooltip={t.finishHelp}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 10.5v6M12 7.5h.01" /></svg></button></span><input type="time" value="03:00" data-finish /></label>
         </div>
       </section>
 
@@ -201,7 +201,7 @@ const clientData = JSON.stringify({ lang, texts: { ...t, explanation: explanatio
         <header><div><h2>{t.plan}</h2><p>{t.reference}</p></div></header>
         <a class="my-night__feedback-shortcut" href="#feedback-my-night">{lang === 'ca' ? 'Valora aquesta eina ↓' : lang === 'es' ? 'Valorar esta herramienta ↓' : 'Rate this tool ↓'}</a>
         <div class="my-night__plan-settings">
-          <label><span>{t.selectedDay}</span><span class="my-night__plan-date"><input type="date" data-plan-date /><button type="button" data-plan-date-picker aria-label={t.selectedDay}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v3M17 3v3M4.5 8.5h15M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Z" /></svg></button></span></label>
+          <label><span>{t.selectedDay} (UTC)</span><span class="my-night__plan-date"><input type="date" data-plan-date /><button type="button" data-plan-date-picker aria-label={t.selectedDay}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v3M17 3v3M4.5 8.5h15M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Z" /></svg></button></span></label>
           <label><span>{t.threshold}</span><span class="my-night__plan-threshold"><button type="button" data-plan-threshold-step="-1" aria-label={`${t.threshold} − 5`}>−</button><input type="number" min="0" max="90" step="5" data-plan-threshold /><b>°</b><button type="button" data-plan-threshold-step="1" aria-label={`${t.threshold} + 5`}>+</button></span></label>
           <div class="my-night__time-actions">
             <button type="button" data-recalculate>{t.recalculate}</button>
@@ -316,13 +316,13 @@ const clientData = JSON.stringify({ lang, texts: { ...t, explanation: explanatio
   let timeChangesPending = false;
   let planParametersPending = false;
   let resolvedSimbad: { displayName:string; canonicalName?:string; raDeg:number; decDeg:number; source:string; localObjectId?:string } | null = null;
-  const isoDate = (value:Date) => `${value.getFullYear()}-${String(value.getMonth() + 1).padStart(2, '0')}-${String(value.getDate()).padStart(2, '0')}`;
-  const parseDate = (value:string) => { const [year, month, day] = value.split('-').map(Number); return new Date(year, month - 1, day, 12); };
+  const isoDate = (value:Date) => `${value.getUTCFullYear()}-${String(value.getUTCMonth() + 1).padStart(2, '0')}-${String(value.getUTCDate()).padStart(2, '0')}`;
+  const parseDate = (value:string) => new Date(`${value}T12:00:00Z`);
   const today = new Date();
   date.value = isoDate(today);
   let visibleWeek = parseDate(date.value);
   const isoWeek = (value:Date) => {
-    const day = new Date(Date.UTC(value.getFullYear(), value.getMonth(), value.getDate()));
+    const day = new Date(Date.UTC(value.getUTCFullYear(), value.getUTCMonth(), value.getUTCDate()));
     day.setUTCDate(day.getUTCDate() + 4 - (day.getUTCDay() || 7));
     const yearStart = new Date(Date.UTC(day.getUTCFullYear(), 0, 1));
     return Math.ceil((((day.getTime() - yearStart.getTime()) / 86400000) + 1) / 7);
@@ -336,27 +336,27 @@ const clientData = JSON.stringify({ lang, texts: { ...t, explanation: explanatio
   };
   const renderNightDays = () => {
     const monday = new Date(visibleWeek);
-    monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7));
-    const weekday = new Intl.DateTimeFormat(config.lang, { weekday: 'short' });
+    monday.setUTCDate(monday.getUTCDate() - ((monday.getUTCDay() + 6) % 7));
+    const weekday = new Intl.DateTimeFormat(config.lang, { timeZone: 'UTC', weekday: 'short' });
     const selected = parseDate(date.value);
     weekNumber.textContent = String(isoWeek(monday));
-    month.textContent = new Intl.DateTimeFormat(config.lang, { month: 'short' }).format(selected).replace('.', '');
-    const selectedLabel = new Intl.DateTimeFormat(config.lang, { weekday: 'long', day: 'numeric', month: 'long' }).format(selected);
+    month.textContent = new Intl.DateTimeFormat(config.lang, { timeZone: 'UTC', month: 'short' }).format(selected).replace('.', '');
+    const selectedLabel = new Intl.DateTimeFormat(config.lang, { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long' }).format(selected);
     selectedDay.textContent = `${selectedLabel.charAt(0).toLocaleUpperCase(config.lang)}${selectedLabel.slice(1)}`;
     nightDays.replaceChildren();
     for (let offset = 0; offset < 7; offset += 1) {
-      const day = new Date(monday); day.setDate(monday.getDate() + offset);
+      const day = new Date(monday); day.setUTCDate(monday.getUTCDate() + offset);
       const value = isoDate(day);
       const button = document.createElement('button');
       button.type = 'button'; button.dataset.nightValue = value;
       button.setAttribute('aria-pressed', String(value === date.value));
-      button.innerHTML = `<span>${weekday.format(day).replace('.', '')}</span><strong>${day.getDate()}</strong>`;
+      button.innerHTML = `<span>${weekday.format(day).replace('.', '')}</span><strong>${day.getUTCDate()}</strong>`;
       button.addEventListener('click', () => selectNight(day));
       nightDays.append(button);
     }
   };
-  root.querySelectorAll<HTMLButtonElement>('[data-week-step]').forEach((button) => button.addEventListener('click', () => { const day = parseDate(date.value); day.setDate(day.getDate() + Number(button.dataset.weekStep) * 7); selectNight(day); }));
-  root.querySelectorAll<HTMLButtonElement>('[data-day-step]').forEach((button) => button.addEventListener('click', () => { const day = parseDate(date.value); day.setDate(day.getDate() + Number(button.dataset.dayStep)); selectNight(day); }));
+  root.querySelectorAll<HTMLButtonElement>('[data-week-step]').forEach((button) => button.addEventListener('click', () => { const day = parseDate(date.value); day.setUTCDate(day.getUTCDate() + Number(button.dataset.weekStep) * 7); selectNight(day); }));
+  root.querySelectorAll<HTMLButtonElement>('[data-day-step]').forEach((button) => button.addEventListener('click', () => { const day = parseDate(date.value); day.setUTCDate(day.getUTCDate() + Number(button.dataset.dayStep)); selectNight(day); }));
   const equipment = () => root.querySelector<HTMLInputElement>('input[name="equipment"]:checked')?.value ?? 'mono';
   const availableFilters = () => equipment() === 'mono' ? [...globalFilters.querySelectorAll<HTMLInputElement>('input:checked')].map((input) => input.value) : [config.texts.noFilter];
   const updateSummary = () => {
@@ -525,9 +525,9 @@ const clientData = JSON.stringify({ lang, texts: { ...t, explanation: explanatio
   });
   const centralCatalonia = { name: 'Catalunya central', latitudeDeg: 41.7, longitudeDeg: 1.5, elevationM: 0 };
   const sessionBounds = () => {
-    const start = new Date(`${date.value}T${ready.value}:00`);
-    const end = new Date(`${date.value}T${finish.value}:00`);
-    if (end <= start) end.setDate(end.getDate() + 1);
+    const start = new Date(`${date.value}T${ready.value}:00Z`);
+    const end = new Date(`${date.value}T${finish.value}:00Z`);
+    if (end <= start) end.setUTCDate(end.getUTCDate() + 1);
     return { start, end };
   };
   function makeComparisonChart(item:NightTarget, selectedSlots:any[] = []) {
@@ -555,7 +555,7 @@ const clientData = JSON.stringify({ lang, texts: { ...t, explanation: explanatio
     }).join('');
     const thresholdY = y(Number(altitudeThreshold.value));
     const grid = [-30,0,30,60,90].map((value) => `<line x1="${left}" y1="${y(value)}" x2="${width-right}" y2="${y(value)}"/><text x="${left-5}" y="${y(value)+3}" text-anchor="end">${value}°</text>`).join('');
-    figure.innerHTML = `<figcaption><span><i class="my-night-chart__object"></i>${config.texts.objectCurve}<i class="my-night-chart__moon"></i>${config.texts.moonCurve}<i class="my-night-chart__threshold"></i>${config.texts.threshold}<i class="my-night-chart__slot my-night-chart__slot--invalid"></i>${config.texts.invalidSlot}</span><div class="my-night-chart__slot-details" data-chart-slot-details></div></figcaption><svg viewBox="0 0 ${width} ${height}" role="img" aria-hidden="true"><g class="my-night-chart__grid">${grid}</g>${slotBands}<line class="my-night-chart__threshold-line" x1="${left}" y1="${thresholdY}" x2="${width-right}" y2="${thresholdY}"/><path class="my-night-chart__moon-line" d="${path('moonAltitudeDeg')}"/><path class="my-night-chart__object-line" d="${path('objectAltitudeDeg')}"/><text class="my-night-chart__time" x="${left}" y="${height-7}">${clock(start)}</text><text class="my-night-chart__time" x="${width-right}" y="${height-7}" text-anchor="end">${clock(end)}</text></svg>`;
+    figure.innerHTML = `<figcaption><span><i class="my-night-chart__object"></i>${config.texts.objectCurve}<i class="my-night-chart__moon"></i>${config.texts.moonCurve}<i class="my-night-chart__threshold"></i>${config.texts.threshold}<i class="my-night-chart__slot my-night-chart__slot--invalid"></i>${config.texts.invalidSlot}</span><div class="my-night-chart__slot-details" data-chart-slot-details></div></figcaption><svg viewBox="0 0 ${width} ${height}" role="img" aria-hidden="true"><g class="my-night-chart__grid">${grid}</g>${slotBands}<line class="my-night-chart__threshold-line" x1="${left}" y1="${thresholdY}" x2="${width-right}" y2="${thresholdY}"/><path class="my-night-chart__moon-line" d="${path('moonAltitudeDeg')}"/><path class="my-night-chart__object-line" d="${path('objectAltitudeDeg')}"/><text class="my-night-chart__time" x="${left}" y="${height-7}">${clock(start)} UTC</text><text class="my-night-chart__time" x="${width-right}" y="${height-7}" text-anchor="end">${clock(end)} UTC</text></svg>`;
     const chartHeader = document.createElement('header'); chartHeader.className = 'my-night-chart__header';
     const chartTitle = document.createElement('h3'); chartTitle.textContent = item.label; chartHeader.append(chartTitle); figure.prepend(chartHeader);
     figure.dataset.targetId = item.id;
@@ -568,7 +568,7 @@ const clientData = JSON.stringify({ lang, texts: { ...t, explanation: explanatio
       details.classList.toggle('is-invalid', !valid);
       const summary = document.createElement('summary');
       const question = document.createElement('b'); question.textContent = config.texts.whyHere;
-      const slotTime = document.createElement('time'); slotTime.textContent = `${clock(slot.start)}–${clock(slot.end)}`;
+      const slotTime = document.createElement('time'); slotTime.textContent = `${clock(slot.start)}–${clock(slot.end)} UTC`;
       const filterName = document.createElement('strong'); filterName.className = 'my-night-chart__filter'; filterName.textContent = slot.task.filter; filterName.style.color = filterColour(slot.task.filter);
       const durationControl = document.createElement('span'); durationControl.className = 'my-night-chart__duration';
       const durationTitle = document.createElement('span'); durationTitle.textContent = config.texts.timeAdjustment.duration;
@@ -602,7 +602,7 @@ const clientData = JSON.stringify({ lang, texts: { ...t, explanation: explanatio
     const moonPenalty = moonProximity * reading.moonIlluminationFraction * filterMoonWeight(task.filter);
     return { reading, moonPenalty, score: reading.objectAltitudeDeg - moonPenalty - (reading.objectAltitudeDeg < Number(altitudeThreshold.value) ? 120 : 0) };
   };
-  const clock = (instant:Date) => instant.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  const clock = (instant:Date) => instant.toLocaleTimeString('en-GB', { timeZone: 'UTC', hour: '2-digit', minute: '2-digit' });
   const formatDecimal = (value:number, digits:number) => value.toLocaleString(config.texts.calculation.locale, { minimumFractionDigits: digits, maximumFractionDigits: digits });
   const renderCalculations = (ordered:any[]) => {
     if (!planCalculations || !planCalculationList) return;
@@ -616,7 +616,7 @@ const clientData = JSON.stringify({ lang, texts: { ...t, explanation: explanatio
       const card = document.createElement('article');
       card.className = 'my-night__calculation-card';
       const heading = document.createElement('h4'); heading.textContent = `${index + 1}. ${slot.task.label}${equipment() === 'mono' ? ` · ${slot.task.filter}` : ''}`;
-      const time = document.createElement('time'); time.textContent = `${clock(slot.start)}–${clock(slot.end)}`;
+      const time = document.createElement('time'); time.textContent = `${clock(slot.start)}–${clock(slot.end)} UTC`;
       const values = document.createElement('dl');
       [
         [config.texts.calculation.centreAltitude, `${formatDecimal(altitude, 2)}°`],
@@ -648,7 +648,7 @@ const clientData = JSON.stringify({ lang, texts: { ...t, explanation: explanatio
     const moonImpact = slot.moonPenalty < 5 ? config.texts.moonLow : slot.moonPenalty < 15 ? config.texts.moonMedium : config.texts.moonHigh;
     const template = valid ? config.texts.chosenReason : config.texts.invalidReason;
     const mainReason = template
-      .replace('{time}', clock(slot.midpoint))
+      .replace('{time}', `${clock(slot.midpoint)} UTC`)
       .replace('{altitude}', slot.reading.objectAltitudeDeg.toFixed(0))
       .replace('{threshold}', altitudeThreshold.value)
       .replace('{moon}', moonImpact);
@@ -747,7 +747,7 @@ const clientData = JSON.stringify({ lang, texts: { ...t, explanation: explanatio
       // Los nombres pueden venir de SIMBAD: se insertan como texto, nunca como HTML.
       const name = document.createElement('strong'); name.textContent = group.label;
       const filterText = document.createElement('span'); filterText.textContent = filters;
-      const timeRange = document.createElement('small'); timeRange.textContent = `${clock(firstSlot.start)}–${clock(lastSlot.end)}${valid ? '' : ` · ${config.texts.invalidSlot}`}`;
+      const timeRange = document.createElement('small'); timeRange.textContent = `${clock(firstSlot.start)}–${clock(lastSlot.end)} UTC${valid ? '' : ` · ${config.texts.invalidSlot}`}`;
       segment.replaceChildren(name, filterText, timeRange);
       timeline.append(segment);
     });
@@ -814,7 +814,7 @@ const clientData = JSON.stringify({ lang, texts: { ...t, explanation: explanatio
     updateDurationControls();
   });
   const equipmentLabel = () => config.texts[equipment()] ?? equipment();
-  const dateLabel = () => new Intl.DateTimeFormat(config.lang, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(parseDate(date.value));
+  const dateLabel = () => new Intl.DateTimeFormat(config.lang, { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(parseDate(date.value));
   const planText = () => {
     const exportT = config.texts.export;
     const validCount = currentPlan.filter((slot) => slot.reading.objectAltitudeDeg >= Number(altitudeThreshold.value)).length;
@@ -822,7 +822,7 @@ const clientData = JSON.stringify({ lang, texts: { ...t, explanation: explanatio
     currentPlan.forEach((slot, index) => {
       const valid = slot.reading.objectAltitudeDeg >= Number(altitudeThreshold.value);
       const filter = equipment() === 'mono' ? ` · ${exportT.filters}: ${slot.task.filter}` : '';
-      lines.push(`${index + 1}. ${slot.task.label}${filter}`, `   ${clock(slot.start)}–${clock(slot.end)} · ${valid ? exportT.valid : exportT.invalid}`, `   ${config.texts.altitude}: ${slot.reading.objectAltitudeDeg.toFixed(0)}° · ${config.texts.moonDistance}: ${slot.reading.moonSeparationDeg.toFixed(0)}°`, `   ${exportT.reason}: ${explainSlot(slot, valid)}`, '');
+      lines.push(`${index + 1}. ${slot.task.label}${filter}`, `   ${clock(slot.start)}–${clock(slot.end)} UTC · ${valid ? exportT.valid : exportT.invalid}`, `   ${config.texts.altitude}: ${slot.reading.objectAltitudeDeg.toFixed(0)}° · ${config.texts.moonDistance}: ${slot.reading.moonSeparationDeg.toFixed(0)}°`, `   ${exportT.reason}: ${explainSlot(slot, valid)}`, '');
     });
     lines.push(exportT.summary, `${exportT.targets}: ${items.length}`, `${exportT.validSlots}: ${validCount}`, `${exportT.warningSlots}: ${currentPlan.length - validCount}`, '', exportT.note);
     return lines.join('\n');
@@ -832,8 +832,8 @@ const clientData = JSON.stringify({ lang, texts: { ...t, explanation: explanatio
   downloadTxt.addEventListener('click', () => { if (!currentPlan.length) return; saveBlob(new Blob(['\ufeff', planText()], { type: 'text/plain;charset=utf-8' }), `${config.texts.export.file}-${date.value}.txt`); confirmExport(downloadTxt, config.texts.export.txtDone); });
   const wrapCanvasText = (context:CanvasRenderingContext2D, value:string, x:number, y:number, maxWidth:number, lineHeight:number, maxLines = 99) => { const words = value.split(/\s+/); let line = '', lines = 0; for (const word of words) { const candidate = line ? `${line} ${word}` : word; if (context.measureText(candidate).width > maxWidth && line) { context.fillText(line, x, y); y += lineHeight; lines += 1; line = word; if (lines >= maxLines) return y; } else line = candidate; } if (line && lines < maxLines) { context.fillText(line, x, y); y += lineHeight; } return y; };
   const reportCanvas = () => { const canvas = document.createElement('canvas'); canvas.width = 1240; canvas.height = 1754; const context = canvas.getContext('2d')!; context.fillStyle = '#f7f4ed'; context.fillRect(0, 0, canvas.width, canvas.height); context.fillStyle = '#21172f'; context.fillRect(0, 0, canvas.width, 155); context.fillStyle = '#f1e8fb'; context.font = '700 42px Arial'; context.fillText(config.texts.export.title, 70, 82); context.fillStyle = '#c7b7da'; context.font = '20px Arial'; context.fillText(`${dateLabel()} · ${ready.value}–${finish.value}`, 70, 122); return { canvas, context }; };
-  const summaryPdfPage = () => { const { canvas, context } = reportCanvas(); let y = 215; context.fillStyle = '#6e5295'; context.font = '700 21px Arial'; context.fillText(config.texts.export.summary, 70, y); y += 48; context.fillStyle = '#172033'; context.font = '22px Arial'; [`${config.texts.export.equipment}: ${equipmentLabel()}`, `${config.texts.export.threshold}: ${altitudeThreshold.value}°`, `${config.texts.export.targets}: ${items.length}`].forEach((line) => { context.fillText(line, 70, y); y += 38; }); y += 22; context.fillStyle = '#6e5295'; context.font = '700 21px Arial'; context.fillText(config.texts.export.schedule, 70, y); y += 42; currentPlan.forEach((slot, index) => { const valid = slot.reading.objectAltitudeDeg >= Number(altitudeThreshold.value); context.fillStyle = valid ? '#e9e4db' : '#f4d8d8'; context.fillRect(60, y - 25, 1120, 150); context.fillStyle = valid ? '#172033' : '#8b2834'; context.font = '700 24px Arial'; context.fillText(`${index + 1}. ${clock(slot.start)}–${clock(slot.end)} · ${slot.task.label}${equipment() === 'mono' ? ` · ${slot.task.filter}` : ''}`, 78, y + 8); context.font = '19px Arial'; context.fillText(`${config.texts.altitude}: ${slot.reading.objectAltitudeDeg.toFixed(0)}° · ${config.texts.moonDistance}: ${slot.reading.moonSeparationDeg.toFixed(0)}° · ${valid ? config.texts.export.valid : config.texts.export.invalid}`, 78, y + 43); context.fillStyle = '#475467'; context.font = '17px Arial'; wrapCanvasText(context, explainSlot(slot, valid), 78, y + 76, 1060, 23, 2); y += 166; }); context.fillStyle = '#667085'; context.font = '17px Arial'; wrapCanvasText(context, config.texts.export.note, 70, 1670, 1100, 25, 2); return canvas; };
-  const chartsPdfPage = async () => { const { canvas, context } = reportCanvas(); context.fillStyle = '#6e5295'; context.font = '700 21px Arial'; context.fillText(config.texts.comparison.toLocaleUpperCase(config.lang), 70, 215); const charts = [...planCharts.querySelectorAll<SVGSVGElement>('svg')], figures = [...planCharts.querySelectorAll<HTMLElement>('figure')]; for (let index = 0; index < charts.length; index += 1) { const column = index % 2, row = Math.floor(index / 2), x = 70 + column * 565, y = 265 + row * 610; const targetId = figures[index]?.dataset.targetId, title = currentPlan.find((entry) => entry.task.id === targetId)?.task.label ?? ''; context.fillStyle = '#172033'; context.font = '700 21px Arial'; context.fillText(title, x, y); context.fillStyle = '#090e18'; context.fillRect(x, y + 25, 530, 290); const clone = charts[index].cloneNode(true) as SVGSVGElement; const style = document.createElementNS('http://www.w3.org/2000/svg', 'style'); style.textContent = `.my-night-chart__grid line{stroke:#43506a}.my-night-chart__grid text,.my-night-chart__time{fill:#aab4c5;font:8px Arial,sans-serif}.my-night-chart__object-line{fill:none;stroke:#55d9b3;stroke-width:2.2}.my-night-chart__moon-line{fill:none;stroke:#e78983;stroke-width:1.6;stroke-dasharray:4 3}.my-night-chart__threshold-line{stroke:#75a8d7;stroke-dasharray:3 3}.my-night-chart__selected-slot{fill:color-mix(in srgb,var(--filter-colour) 22%,transparent);stroke:color-mix(in srgb,var(--filter-colour) 78%,white)}.my-night-chart__selected-slot.is-invalid{fill:rgba(229,91,91,.3);stroke:#ef7878}`; clone.prepend(style); clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg'); const url = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(clone)], { type: 'image/svg+xml' })); try { const image = new Image(); await new Promise<void>((resolve, reject) => { image.onload = () => resolve(); image.onerror = () => reject(new Error('Chart export failed')); image.src = url; }); context.drawImage(image, x + 10, y + 35, 510, 255); } finally { URL.revokeObjectURL(url); } const slots = currentPlan.filter((slot) => slot.task.id === targetId); context.fillStyle = '#475467'; context.font = '17px Arial'; let detailY = y + 350; slots.forEach((slot) => { const valid = slot.reading.objectAltitudeDeg >= Number(altitudeThreshold.value); detailY = wrapCanvasText(context, `${clock(slot.start)}–${clock(slot.end)} · ${valid ? config.texts.export.valid : config.texts.export.invalid} · ${explainSlot(slot, valid)}`, x, detailY, 530, 23, 4) + 8; }); } return canvas; };
+  const summaryPdfPage = () => { const { canvas, context } = reportCanvas(); let y = 215; context.fillStyle = '#6e5295'; context.font = '700 21px Arial'; context.fillText(config.texts.export.summary, 70, y); y += 48; context.fillStyle = '#172033'; context.font = '22px Arial'; [`${config.texts.export.equipment}: ${equipmentLabel()}`, `${config.texts.export.threshold}: ${altitudeThreshold.value}°`, `${config.texts.export.targets}: ${items.length}`].forEach((line) => { context.fillText(line, 70, y); y += 38; }); y += 22; context.fillStyle = '#6e5295'; context.font = '700 21px Arial'; context.fillText(config.texts.export.schedule, 70, y); y += 42; currentPlan.forEach((slot, index) => { const valid = slot.reading.objectAltitudeDeg >= Number(altitudeThreshold.value); context.fillStyle = valid ? '#e9e4db' : '#f4d8d8'; context.fillRect(60, y - 25, 1120, 150); context.fillStyle = valid ? '#172033' : '#8b2834'; context.font = '700 24px Arial'; context.fillText(`${index + 1}. ${clock(slot.start)}–${clock(slot.end)} UTC · ${slot.task.label}${equipment() === 'mono' ? ` · ${slot.task.filter}` : ''}`, 78, y + 8); context.font = '19px Arial'; context.fillText(`${config.texts.altitude}: ${slot.reading.objectAltitudeDeg.toFixed(0)}° · ${config.texts.moonDistance}: ${slot.reading.moonSeparationDeg.toFixed(0)}° · ${valid ? config.texts.export.valid : config.texts.export.invalid}`, 78, y + 43); context.fillStyle = '#475467'; context.font = '17px Arial'; wrapCanvasText(context, explainSlot(slot, valid), 78, y + 76, 1060, 23, 2); y += 166; }); context.fillStyle = '#667085'; context.font = '17px Arial'; wrapCanvasText(context, config.texts.export.note, 70, 1670, 1100, 25, 2); return canvas; };
+  const chartsPdfPage = async () => { const { canvas, context } = reportCanvas(); context.fillStyle = '#6e5295'; context.font = '700 21px Arial'; context.fillText(config.texts.comparison.toLocaleUpperCase(config.lang), 70, 215); const charts = [...planCharts.querySelectorAll<SVGSVGElement>('svg')], figures = [...planCharts.querySelectorAll<HTMLElement>('figure')]; for (let index = 0; index < charts.length; index += 1) { const column = index % 2, row = Math.floor(index / 2), x = 70 + column * 565, y = 265 + row * 610; const targetId = figures[index]?.dataset.targetId, title = currentPlan.find((entry) => entry.task.id === targetId)?.task.label ?? ''; context.fillStyle = '#172033'; context.font = '700 21px Arial'; context.fillText(title, x, y); context.fillStyle = '#090e18'; context.fillRect(x, y + 25, 530, 290); const clone = charts[index].cloneNode(true) as SVGSVGElement; const style = document.createElementNS('http://www.w3.org/2000/svg', 'style'); style.textContent = `.my-night-chart__grid line{stroke:#43506a}.my-night-chart__grid text,.my-night-chart__time{fill:#aab4c5;font:8px Arial,sans-serif}.my-night-chart__object-line{fill:none;stroke:#55d9b3;stroke-width:2.2}.my-night-chart__moon-line{fill:none;stroke:#e78983;stroke-width:1.6;stroke-dasharray:4 3}.my-night-chart__threshold-line{stroke:#75a8d7;stroke-dasharray:3 3}.my-night-chart__selected-slot{fill:color-mix(in srgb,var(--filter-colour) 22%,transparent);stroke:color-mix(in srgb,var(--filter-colour) 78%,white)}.my-night-chart__selected-slot.is-invalid{fill:rgba(229,91,91,.3);stroke:#ef7878}`; clone.prepend(style); clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg'); const url = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(clone)], { type: 'image/svg+xml' })); try { const image = new Image(); await new Promise<void>((resolve, reject) => { image.onload = () => resolve(); image.onerror = () => reject(new Error('Chart export failed')); image.src = url; }); context.drawImage(image, x + 10, y + 35, 510, 255); } finally { URL.revokeObjectURL(url); } const slots = currentPlan.filter((slot) => slot.task.id === targetId); context.fillStyle = '#475467'; context.font = '17px Arial'; let detailY = y + 350; slots.forEach((slot) => { const valid = slot.reading.objectAltitudeDeg >= Number(altitudeThreshold.value); detailY = wrapCanvasText(context, `${clock(slot.start)}–${clock(slot.end)} UTC · ${valid ? config.texts.export.valid : config.texts.export.invalid} · ${explainSlot(slot, valid)}`, x, detailY, 530, 23, 4) + 8; }); } return canvas; };
   const canvasJpeg = (canvas:HTMLCanvasElement) => new Promise<Uint8Array>((resolve, reject) => canvas.toBlob(async (blob) => blob ? resolve(new Uint8Array(await blob.arrayBuffer())) : reject(new Error('PDF image failed')), 'image/jpeg', .92));
   const pdfFromJpegs = (images:{ bytes:Uint8Array; width:number; height:number }[]) => { const encoder = new TextEncoder(), objects = new Map<number,Uint8Array>(); const bytes = (value:string) => encoder.encode(value); const join = (parts:Uint8Array[]) => { const result = new Uint8Array(parts.reduce((sum, part) => sum + part.length, 0)); let offset = 0; parts.forEach((part) => { result.set(part, offset); offset += part.length; }); return result; }; objects.set(1, bytes('<< /Type /Catalog /Pages 2 0 R >>')); objects.set(2, bytes(`<< /Type /Pages /Count ${images.length} /Kids [${images.map((_, index) => `${3 + index * 3} 0 R`).join(' ')}] >>`)); images.forEach((image, index) => { const page = 3 + index * 3, content = page + 1, picture = page + 2; objects.set(page, bytes(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /XObject << /Im0 ${picture} 0 R >> >> /Contents ${content} 0 R >>`)); const drawing = bytes('q\n595 0 0 842 0 0 cm\n/Im0 Do\nQ'); objects.set(content, join([bytes(`<< /Length ${drawing.length} >>\nstream\n`), drawing, bytes('\nendstream')])); objects.set(picture, join([bytes(`<< /Type /XObject /Subtype /Image /Width ${image.width} /Height ${image.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${image.bytes.length} >>\nstream\n`), image.bytes, bytes('\nendstream')])); }); const chunks:Uint8Array[] = [new Uint8Array([37,80,68,70,45,49,46,52,10,37,226,227,207,211,10])], offsets = [0]; let position = chunks[0].length; for (let number = 1; number <= objects.size; number += 1) { offsets[number] = position; const chunk = join([bytes(`${number} 0 obj\n`), objects.get(number)!, bytes('\nendobj\n')]); chunks.push(chunk); position += chunk.length; } const xref = position, entries = ['0000000000 65535 f ', ...offsets.slice(1).map((offset) => `${String(offset).padStart(10, '0')} 00000 n `)]; chunks.push(bytes(`xref\n0 ${objects.size + 1}\n${entries.join('\n')}\ntrailer\n<< /Size ${objects.size + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`)); return new Blob(chunks as BlobPart[], { type: 'application/pdf' }); };
   downloadPdf.addEventListener('click', async () => { if (!currentPlan.length) return; downloadPdf.disabled = true; try { const pages = [summaryPdfPage(), await chartsPdfPage()]; const images = await Promise.all(pages.map(async (page) => ({ bytes: await canvasJpeg(page), width: page.width, height: page.height }))); saveBlob(pdfFromJpegs(images), `${config.texts.export.file}-${date.value}.pdf`); confirmExport(downloadPdf, config.texts.export.pdfDone); } catch (error) { console.error(error); } finally { downloadPdf.disabled = false; } });

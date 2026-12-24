@@ -73,21 +73,21 @@ const controls = {
           <label class="meridian-option"><span><input name="meridian" type="checkbox" />{modeText.meridian}</span><small>{modeText.meridianHelp}</small></label>
           <div class="capture-schedule">
             <div class="capture-start">
-              <label for="capture-start">{modeText.start} ({optional})</label>
+              <label for="capture-start">{modeText.start} UTC ({optional})</label>
               <div class="capture-start__control">
                 <input id="capture-start" name="startTime" type="time" />
-                <button type="button" class="capture-start__clock" aria-label={openTimePicker} title={openTimePicker} aria-controls="capture-time-picker" aria-expanded="false" hidden>
+                <button type="button" class="capture-start__clock" aria-label={`${openTimePicker} (UTC)`} title={`${openTimePicker} (UTC)`} aria-controls="capture-time-picker" aria-expanded="false" hidden>
                   <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
                 </button>
               </div>
-              <div id="capture-time-picker" class="capture-time-picker" role="group" aria-label={openTimePicker} hidden>
-                <label>{t.hours}<select data-picker-hour>{Array.from({ length: 24 }, (_, i) => <option>{String(i).padStart(2, '0')}</option>)}</select></label>
-                <label>{t.minutes}<select data-picker-minute>{Array.from({ length: 60 }, (_, i) => <option>{String(i).padStart(2, '0')}</option>)}</select></label>
+              <div id="capture-time-picker" class="capture-time-picker" role="group" aria-label={`${openTimePicker} (UTC)`} hidden>
+                <label>{t.hours} (UTC)<select data-picker-hour>{Array.from({ length: 24 }, (_, i) => <option>{String(i).padStart(2, '0')}</option>)}</select></label>
+                <label>{t.minutes} (UTC)<select data-picker-minute>{Array.from({ length: 60 }, (_, i) => <option>{String(i).padStart(2, '0')}</option>)}</select></label>
                 <button type="button" class="secondary-action" data-picker-apply>{controls.apply}</button>
               </div>
             </div>
             <div class="capture-end">
-              <label id="capture-end-label" for="capture-end">{modeText.end}</label>
+              <label id="capture-end-label" for="capture-end">{modeText.end} (UTC)</label>
               <output id="capture-end" for="capture-start" aria-labelledby="capture-end-label">—</output>
             </div>
           </div>
@@ -120,7 +120,7 @@ const controls = {
       return [
         t.title, modeLabel ? read(modeLabel) : '', '',
         ...rows('.result-metrics section:not([hidden])'),
-        ...(mode === 'nina' && startTime.value ? [`${modeCopy.end} ${finishTime.value}`] : []), '',
+        ...(startTime.value ? [`${modeCopy.start} ${startTime.value} UTC`, `${modeCopy.end} ${finishTime.value}`] : []), '',
         t.breakdown, t.perIteration, ...rows('[data-allocation] > div'), '',
         read(resultPanel.querySelector('[data-total-iterations]')!),
         ...rows('[data-allocation-total] > div'), '',
@@ -215,7 +215,7 @@ const controls = {
       const withinDay = total % 86400;
       const clock = [Math.floor(withinDay / 3600), Math.floor(withinDay % 3600 / 60), withinDay % 60]
         .map(part => String(part).padStart(2, '0')).join(':');
-      return day ? `${clock} · ${modeCopy.nextDay}` : clock;
+      return day ? `${clock} UTC · ${modeCopy.nextDay}` : `${clock} UTC`;
     };
     const percentageInput=(row:HTMLElement)=>row.querySelector<HTMLInputElement>('input[type=number]')!;
     let percentageLimitTimer=0;
