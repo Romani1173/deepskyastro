@@ -1495,6 +1495,31 @@
     "angularSizeSource": "gallery"
   },
   {
+    "id": "ngc2392",
+    "catalogName": "NGC2392",
+    "aliases": [
+      "Caldwell 39",
+      "C 39",
+      "PN G197.8+17.3"
+    ],
+    "commonNames": {
+      "ca": "Nebulosa planetària",
+      "es": "Nebulosa planetaria",
+      "en": "Planetary Nebula"
+    },
+    "raDeg": 112.29486308,
+    "decDeg": 20.91179858,
+    "constellation": "Gemini",
+    "coordinateSource": "CDS Sesame / SIMBAD",
+    "coordinateEpoch": "J2000",
+    "status": "pending",
+    "angularSizeArcmin": {
+      "major": 0.8,
+      "minor": 0.8
+    },
+    "angularSizeSource": "Guerrero et al. (2021) · 10.3847/1538-4357/abe2aa"
+  },
+  {
     "id": "ngc4244",
     "catalogName": "NGC4244",
     "aliases": [
@@ -1563,6 +1588,11 @@
       "OCl 122",
       "WFS 77"
     ],
+    "commonNames": {
+      "ca": "Nebulosa d’emissió",
+      "es": "Nebulosa de emisión",
+      "en": "Emission Nebula"
+    },
     "raDeg": 295.616375,
     "decDeg": 23.087431,
     "constellation": "Vulpecula",
